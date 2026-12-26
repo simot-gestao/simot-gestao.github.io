@@ -1452,7 +1452,7 @@ async function fotoCarimbada(file, quando, op) {
   const mapaLado = mapa ? Math.round(Math.min(W, H) * 0.30) : 0;
   const xTxt = W - pad - (mapa ? mapaLado + pad : 0);
   const dt = quando.toLocaleDateString('pt-BR') + ' ' + quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const linhas = [{ t: 'SEMOB-COFAT-T. PIRAJÁ', f: 'bold ' + Math.round(u * 1.7) + 'px Arial' }, { t: dt, f: Math.round(u * 1.5) + 'px Arial' }];
+  const linhas = [{ t: op.titulo || 'SEMOB-COFAT-T. PIRAJÁ', f: 'bold ' + Math.round(u * 1.7) + 'px Arial' }, { t: dt, f: Math.round(u * 1.5) + 'px Arial' }];
   (op.extras || []).filter(Boolean).forEach(t => linhas.push({ t, f: 'bold ' + Math.round(u * 1.2) + 'px Arial' }));   /* Mural: agente, turno, categoria, linha, veículo */
   const end = local && local.endereco ? local.endereco : (gps || op.semEnderecoPadrao ? '' : 'Terminal Pirajá - Salvador - Bahia');
   if (end) {
@@ -4655,7 +4655,7 @@ async function enviarFotosMural() {
       const gps = m.gps && m.gps.then ? await Promise.race([m.gps, esperar(13000).then(() => null)]) : m.gps;
       const iso = isoDe(m.quando), turno = turnoDaFoto(iso, m.quando);
       const extras = [S.usuario.nome + ' · ' + turnoCurto(turno), [cat, linha ? 'Linha ' + linha.split(' - ')[0] : '', veic ? 'Veículo ' + veic : ''].filter(Boolean).join(' · ')];
-      const c = await fotoCarimbada(m.file, m.quando, { gps: gps || null, semEnderecoPadrao: !!m.semEnd, extras });
+      const c = await fotoCarimbada(m.file, m.quando, { gps: gps || null, semEnderecoPadrao: !!m.semEnd, extras, titulo: 'SEMOB - COFAT - OPERAÇÕES' });
       const f = { idLocal: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), data: iso, hora: hhmm(m.quando), turno,
         categoria: cat, linha, veiculo: veic, descricao: desc, lat: gps ? gps.lat : null, lng: gps ? gps.lng : null, base64: c.base64,
         miniatura: (c.thumb || '').split(',')[1] || '' };
