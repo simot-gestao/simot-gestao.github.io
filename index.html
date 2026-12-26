@@ -421,6 +421,41 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
 .peOk{background:#dcfce7;color:#166534;border:0;border-radius:8px;padding:4px 9px;font-size:12.5px;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
 .peFalta{color:#b91c1c;background:#fee2e2;border-radius:8px;padding:4px 9px;font-size:12.5px}
 @media (max-width:820px){.edCols{grid-template-columns:1fr}.iaCols{grid-template-columns:1fr}.campoE{grid-template-columns:38px 1fr 110px}.campoE .ob{grid-column:2}.evLinha{grid-template-columns:1fr 1fr}.evLinha>div:last-child{grid-column:1/-1}.evBanner .btn{margin-left:0;width:100%;justify-content:center}.peT{min-width:520px}}
+
+/* ---------- MURAL DE FOTOS ---------- */
+.sinoBtn{position:relative;background:none;border:0;color:#fff;padding:6px;border-radius:10px;display:inline-flex;margin-left:auto}
+.statusRede:not(.hide)~.sinoBtn{margin-left:4px}
+.sinoBtn svg.i{width:22px;height:22px}.sinoBtn:hover{background:rgba(255,255,255,.1)}
+.sinoNum,.navNum{position:absolute;top:0;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font:700 11px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--navy)}
+#nav button{position:relative}.navNum{top:6px;right:8px;box-shadow:none}
+#sinoPainel{position:fixed;top:calc(var(--topoH) - 4px);right:12px;z-index:90;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);border:1px solid #e2e8f0}
+.sinoTopo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff}
+.sinoTopo button{background:none;border:0;color:var(--azul);font-weight:600;font-size:12.5px}
+.sinoItem{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#eff6ff;border:0;border-bottom:1px solid #e2e8f0;padding:9px 14px}
+.sinoItem:hover{background:#dbeafe}.sinoItem img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#cbd5e1;flex:0 0 48px}
+.sinoItem small{display:block;color:#64748b;font-size:11.5px;margin-top:2px}
+.sinoVazio{padding:16px;color:#64748b;text-align:center;font-size:13px}
+.sinoAbrir{width:100%;background:#f8fafc;border:0;border-top:1px solid #e2e8f0;padding:12px;font-weight:600;color:var(--navy)}
+.muFiltros{padding:16px 18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;align-items:end}
+.muFiltros label{display:block;font-size:12.5px;color:#475569;margin-bottom:6px}.muFiltros .chips{grid-column:1/-1;margin-top:0}.muBusca{grid-column:span 2}
+.muVazio{padding:40px 10px;text-align:center;color:#64748b}
+.muDia h3{margin:18px 2px 10px;font-size:18px}.muDia h3 small,.muTurnoT small,.muAgNome small{color:#64748b;font-weight:500;font-size:12.5px;margin-left:6px}
+.muTurno{padding:14px 16px;margin-bottom:12px}.muTurnoT{font-weight:700;color:var(--navy);margin-bottom:10px;font-family:Poppins,Inter,sans-serif}
+.muAgente{margin:6px 0 12px}.muAgNome{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}.muAgNome .avatar{width:26px;height:26px;font-size:12px}
+.muGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.muFoto{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:#cbd5e1}
+.muFoto img{width:100%;height:100%;object-fit:cover;display:block}
+.muHora,.muCat,.muNova,.muTagPend,.muDen{position:absolute;font:700 10.5px Inter,sans-serif;border-radius:6px;padding:2px 6px}
+.muHora{left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff}.muCat{right:6px;bottom:6px;background:rgba(14,42,71,.85);color:#f5c50b;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muNova{left:6px;top:6px;background:#ef4444;color:#fff}.muTagPend{right:6px;top:6px;background:#fef3c7;color:#92400e}.muDen{right:6px;top:6px;background:#b91c1c;color:#fff}
+.muPend{padding:14px 16px;margin-bottom:14px;background:#fffbeb;border-color:#fcd34d}.muPend .muGrade{margin-top:10px}
+.muGrande{background:#0f172a;border-radius:12px;overflow:hidden;text-align:center}.muGrande img{max-width:100%;max-height:65vh;display:block;margin:0 auto}
+.muInfo{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:14px 2px;font-size:13.5px}.muInfo .full{grid-column:1/-1}
+.muDenAviso{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:6px}
+.muModal .rodape{flex-wrap:wrap;gap:8px}.muModal .rodape .btn{flex:1 1 auto;justify-content:center}
+.muBtns{display:flex;gap:10px;flex-wrap:wrap}.muBtns .btn{flex:1;justify-content:center;padding:12px}
+.muPrev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.muDica{font-size:12px;color:#64748b;margin-top:8px;line-height:1.45}
+@media (max-width:700px){.muBusca{grid-column:1/-1}.muGrade{grid-template-columns:repeat(3,1fr);gap:6px}.muInfo{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -460,12 +495,15 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
       <button class="mlBtn" id="btnMenu" title="Mostrar ou recolher o menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <div class="marca"><div class="logoMini" id="logoTopo"></div><span id="tituloTopo">ESTAÇÃO PIRAJÁ</span></div>
       <button type="button" class="statusRede hide" id="statusRede" onclick="clicarStatusRede()"><i></i><span>Online</span></button>
+      <button type="button" class="sinoBtn" id="btnSino" title="Mural de Fotos"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="sinoNum hide" id="sinoNum">0</span></button>
     </div>
   </header>
+  <div id="sinoPainel" class="hide"></div>
   <aside class="menuLat" id="menuLat">
     <nav id="nav">
       <button data-pag="lanc" class="ativo" title="Lançamento de Dados"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg><span class="mlTxt">Lançamento de Dados</span></button>
       <button data-pag="viag" title="Gestão de Viagens"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 10h16M8 17v3M16 17v3M8 13.5h.01M16 13.5h.01"/></svg><span class="mlTxt">Gestão de Viagens</span></button>
+      <button data-pag="mural" title="Mural de Fotos"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span class="mlTxt">Mural de Fotos</span><span class="navNum hide" id="navMuralNum">0</span></button>
       <button data-pag="dash" class="soAdmin" title="Dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="mlTxt">Dashboard</span></button>
       <button data-pag="conf" class="soAdmin" title="Configurações"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="mlTxt">Configurações</span></button>
     </nav>
@@ -515,6 +553,19 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
         <div class="mais hide" id="maisLanc"><button class="btn btnBr" id="btnMais">Mostrar mais</button></div>
       </div>
       </div>
+    </section>
+
+    <!-- MURAL DE FOTOS (todos os usuários) -->
+    <section id="pag-mural" class="hide">
+      <div class="tituloPag"><h2 class="poppins">Mural de Fotos</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btnBr hide" id="muLidas">Marcar todas como lidas</button>
+          <button class="btn btnBr" id="muAtualizar"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>Atualizar</button>
+          <button class="btn btnAm" id="muEnviar"><svg class="i" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Enviar foto</button>
+        </div>
+      </div>
+      <div class="card muFiltros" id="muFiltros"></div>
+      <div id="muLista"></div>
     </section>
 
     <!-- GESTÃO DE VIAGENS (todos os usuários) -->
@@ -737,7 +788,7 @@ function linhaPendente(p) {
 }
 async function juntarPendentes() {
   const fila = await filaTodos().catch(() => []);
-  S.regs = S.regs.filter(x => !x._pendente).concat(fila.filter(p => p.chave === chaveUsuario()).map(linhaPendente));
+  S.regs = S.regs.filter(x => !x._pendente).concat(fila.filter(p => p.chave === chaveUsuario() && !p.mural).map(linhaPendente));
 }
 /* Selo no topo: verde = online, vermelho = offline, amarelo = enviando lançamentos guardados */
 async function avisoOffline() {
@@ -760,7 +811,8 @@ async function clicarStatusRede() {
 }
 async function sincronizar(manual) {
   if (!OFFLINE_OK || S.sincronizando || !S.token || !navigator.onLine) return;
-  const fila = (await filaTodos().catch(() => [])).filter(p => p.chave === chaveUsuario());
+  await sincronizarMural().catch(() => 0);
+  const fila = (await filaTodos().catch(() => [])).filter(p => p.chave === chaveUsuario() && !p.mural);
   if (!fila.length) { S.offline = false; avisoOffline(); return; }
   S.sincronizando = true; avisoOffline(); let ok = 0, erro = '';
   try {
@@ -830,6 +882,7 @@ async function posLogin(r) {
 }
 function sair() {
   S.token = null; S.usuario = null; S.d = null; guardar('ep_sessao', null);
+  try { clearInterval(M.timer); M.novas = { n: 0, ultimas: [] }; atualizarSino(); fecharSino(); } catch (e) { }
   S.offline = false; const bo = document.getElementById('statusRede'); if (bo) bo.classList.add('hide');
   $('app').classList.add('hide'); $('telaRelatorio').classList.add('hide'); $('telaLogin').classList.remove('hide');
   $('loginSenha').value = ''; $('modais').innerHTML = '';
@@ -959,16 +1012,18 @@ function entrarApp() {
   S.pe = null;
   ajustarEstacao();
   irPara('lanc');
+  iniciarSinoMural();
   if (S.d.evento) mostrarCardEvento();
   setTimeout(oferecerRascunho, 300);
   if (OFFLINE_OK) avisoOffline();
 }
 function irPara(p) {
-  if (p !== 'lanc' && p !== 'viag' && !isAdmin()) p = 'lanc';
+  if (p !== 'lanc' && p !== 'viag' && p !== 'mural' && !isAdmin()) p = 'lanc';
   if (p === 'viag' && !ehPirajaSessao()) p = 'lanc';
   S.pag = p;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('ativo', b.dataset.pag === p));
-  ['lanc','viag','evento','dash','conf'].forEach(x => $('pag-' + x).classList.toggle('hide', x !== p));
+  ['lanc','viag','mural','evento','dash','conf'].forEach(x => $('pag-' + x).classList.toggle('hide', x !== p));
+  if (p === 'mural') abrirMural();
   if (p === 'evento') renderPainelEvento();
   if (p === 'lanc') renderLanc();
   if (p === 'viag') renderViag();
@@ -1397,6 +1452,7 @@ async function fotoCarimbada(file, quando, op) {
   const xTxt = W - pad - (mapa ? mapaLado + pad : 0);
   const dt = quando.toLocaleDateString('pt-BR') + ' ' + quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const linhas = [{ t: 'SEMOB-COFAT-T. PIRAJÁ', f: 'bold ' + Math.round(u * 1.7) + 'px Arial' }, { t: dt, f: Math.round(u * 1.5) + 'px Arial' }];
+  (op.extras || []).filter(Boolean).forEach(t => linhas.push({ t, f: 'bold ' + Math.round(u * 1.2) + 'px Arial' }));   /* Mural: agente, turno, categoria, linha, veículo */
   const end = local && local.endereco ? local.endereco : (gps || op.semEnderecoPadrao ? '' : 'Terminal Pirajá - Salvador - Bahia');
   if (end) {
     g.font = Math.round(u * 1.1) + 'px Arial'; const maxW = xTxt - pad - W * 0.15; let cur = '';
@@ -4373,6 +4429,280 @@ $('btnRelatorio').onclick = abrirRelatorio;
 $('btnFecharRel').onclick = () => { $('telaRelatorio').classList.add('hide'); $('app').classList.remove('hide'); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modais').innerHTML) fecharModal(); });
 $('logoLogin').innerHTML = logoHTML(''); $('logoTopo').innerHTML = logoHTML('');
+/* =========================================================
+   MURAL DE FOTOS DA OPERAÇÃO
+   - Todos os usuários veem as fotos da sua estação (o administrador pode ver todas).
+   - Cada foto sai carimbada (data/hora, agente, turno, categoria, linha, veículo, local/GPS).
+   - Sem internet: a foto fica guardada no celular (mesma fila dos lançamentos) e sobe sozinha depois.
+   - Sininho no topo: fotos de outros agentes que a pessoa ainda não viu, com "Marcar todas como lidas".
+   ========================================================= */
+const MURAL_CATS = ['AVARIA', 'INFRAÇÃO', 'OCORRÊNCIA', 'ACIDENTE', 'FROTA / OPERAÇÃO', 'LOTAÇÃO / FILA', 'FISCALIZAÇÃO', 'INFRAESTRUTURA', 'OUTROS'];
+const M = { ini: '', fim: '', turno: 'Todos', agente: '', cat: '', q: '', est: '', fotos: [], pend: [], visto: { ate: '', ids: [] }, novas: { n: 0, ultimas: [] }, carregado: false, timer: null };
+const thumbMural = (id, w) => 'https:\/\/drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 400);
+const turnoDaFoto = (iso, d) => diaEspecial(iso) ? 'INTEGRAL' : (d.getHours() < 13 ? 'MATUTINO' : 'VESPERTINO/NOTURNO');
+const isoDe = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const PALAVROES_MURAL = ['porra', 'caralho', 'merda', 'puta', 'fdp', 'buceta', 'cacete', 'viado', 'arrombad', 'desgrac', 'otario', 'vagabund', 'cuzao', 'piroca', 'foder', 'fuder'];
+/* Mesmo bloqueio do servidor: o mural é só para a operação */
+function problemaTextoMural(t) {
+  t = String(t || '').trim(); if (!t) return '';
+  const b = semAcento(t);
+  if (/https?:\/\/|www\.|\.com(\.br)?\b|wa\.me|chat\.whatsapp/.test(b)) return 'Não é permitido colocar links no mural.';
+  if (/\(?\b\d{2}\)?\s?9?\d{4}[\s.\-]?\d{4}\b/.test(b)) return 'Não é permitido colocar números de telefone no mural.';
+  if (PALAVROES_MURAL.some(p => b.indexOf(p) >= 0)) return 'O texto tem palavras impróprias.';
+  if (/^(kk+|rs+|ha(ha)+)\b|\b(corrente|compartilhem?|repassem?|encaminhem?)\b/.test(b) || /\b(k{3,}|(rs){2,}|(ha){3,})\b/.test(b))
+    return 'O mural é só para registros da operação (sem piadas, correntes ou mensagens pessoais).';
+  if (!/[a-z0-9]{2,}/.test(b)) return 'Escreva uma descrição da operação (só emojis não vale).';
+  return '';
+}
+const fotoNova = f => f.agente !== (S.usuario && S.usuario.nome) && f.criadoEm > (M.visto.ate || '') && M.visto.ids.indexOf(f.id) < 0;
+
+/* ---------- Página ---------- */
+async function abrirMural() {
+  if (!M.ini) { M.ini = M.fim = hojeISO(); }
+  renderMural();
+  await carregarMural();
+}
+async function carregarMural() {
+  M.pend = (await filaTodos().catch(() => [])).filter(p => p.mural && p.chave === chaveUsuario());
+  if (S.offline || !navigator.onLine) { M.carregado = true; renderMural(); return; }
+  $('muLista').innerHTML = '<div class="muVazio">Carregando fotos…</div>';
+  try {
+    await carregarFeriados();
+    const r = await api('listarFotosMural', S.token, M.ini, M.fim, isAdmin() ? (M.est || '') : '');
+    M.fotos = r.fotos || []; M.visto = r.visto || M.visto; M.carregado = true;
+  } catch (e) { if (!semRede(e)) toast(e.message, true); }
+  renderMural();
+}
+function renderMural() {
+  const el = $('pag-mural'); if (!el) return;
+  const agentes = [...new Set(M.fotos.map(f => f.agente))].sort();
+  const lista = M.fotos.filter(f => (M.turno === 'Todos' || f.turno === M.turno) && (!M.agente || f.agente === M.agente) && (!M.cat || f.categoria === M.cat || (M.cat === '__den' && f.denuncias && f.denuncias.length)) &&
+    (!M.q || semAcento([f.agente, f.categoria, f.linha, f.veiculo, f.descricao].join(' ')).indexOf(semAcento(M.q)) >= 0));
+  $('muFiltros').innerHTML = `
+    <div><label>Data inicial</label><input class="inp" type="date" id="muIni" value="${M.ini}"></div>
+    <div><label>Data final</label><input class="inp" type="date" id="muFim" value="${M.fim}"></div>
+    <div><label>Agente</label><select class="inp" id="muAg"><option value="">Todos</option>${agentes.map(a => `<option ${a === M.agente ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+    <div><label>Categoria</label><select class="inp" id="muCat"><option value="">Todas</option>${isAdmin() ? `<option value="__den" ${M.cat === '__den' ? 'selected' : ''}>⚑ Sinalizadas (não é da operação)</option>` : ''}${MURAL_CATS.map(c => `<option ${c === M.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    ${isAdmin() ? `<div><label>Estação</label><select class="inp" id="muEst"><option value="">Minha estação</option><option value="TODAS" ${M.est === 'TODAS' ? 'selected' : ''}>Todas</option>${listaEstacoes().map(e => `<option value="${esc(e.codigo)}" ${M.est === e.codigo ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></div>` : ''}
+    <div class="muBusca"><label>Pesquisar</label><input class="inp" id="muQ" placeholder="Linha, veículo, descrição..." value="${esc(M.q)}"></div>
+    <div class="chips">${['Todos', 'MATUTINO', 'VESPERTINO/NOTURNO', 'INTEGRAL'].map(t => `<button class="chip${M.turno === t ? ' ativo' : ''}" data-mt="${t}">${t === 'Todos' ? 'Todos os turnos' : turnoCurto(t)}</button>`).join('')}</div>`;
+  const recarregar = () => { M.ini = $('muIni').value || hojeISO(); M.fim = $('muFim').value || M.ini; if (M.fim < M.ini) M.fim = M.ini; if ($('muEst')) M.est = $('muEst').value; M.agente = ''; carregarMural(); };
+  $('muIni').onchange = recarregar; $('muFim').onchange = recarregar; if ($('muEst')) $('muEst').onchange = recarregar;
+  $('muAg').onchange = e => { M.agente = e.target.value; renderMural(); };
+  $('muCat').onchange = e => { M.cat = e.target.value; renderMural(); };
+  $('muQ').oninput = e => { M.q = e.target.value; clearTimeout(M.tq); M.tq = setTimeout(() => { renderMural(); const q = $('muQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 350); };
+  $('muFiltros').querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { M.turno = b.dataset.mt; renderMural(); });
+
+  let html = '';
+  if (M.pend.length) html += `<div class="card muPend"><b>${M.pend.length} foto(s) aguardando internet</b> — vão subir sozinhas quando a conexão voltar.
+    <div class="muGrade">${M.pend.map(p => `<div class="muFoto"><img src="${esc(p.mural.thumb || '')}"><span class="muHora">${esc(p.mural.hora)}</span><span class="muTagPend">no celular</span></div>`).join('')}</div></div>`;
+  if (!M.carregado) html += '<div class="muVazio">Carregando fotos…</div>';
+  else if (!lista.length) html += `<div class="muVazio">${S.offline || !navigator.onLine ? 'Sem internet: o mural aparece quando a conexão voltar.' : 'Nenhuma foto neste período.'}</div>`;
+  /* dia → turno → agente */
+  const porDia = {}; lista.forEach(f => ((porDia[f.data] = porDia[f.data] || {})[f.turno || 'SEM TURNO'] = (porDia[f.data][f.turno || 'SEM TURNO'] || [])).push(f));
+  Object.keys(porDia).sort().reverse().forEach(d => {
+    const nDia = Object.values(porDia[d]).reduce((t, l) => t + l.length, 0);
+    html += `<div class="muDia"><h3 class="poppins">${dataBR(d)} <small>${nDia} foto(s)</small></h3>`;
+    ['MATUTINO', 'VESPERTINO/NOTURNO', 'INTEGRAL', 'SEM TURNO'].concat(Object.keys(porDia[d])).filter((t, i, a) => a.indexOf(t) === i && porDia[d][t]).forEach(t => {
+      const porAg = {}; porDia[d][t].forEach(f => (porAg[f.agente] = porAg[f.agente] || []).push(f));
+      html += `<div class="card muTurno"><div class="muTurnoT">${esc(turnoCurto(t))} <small>${porDia[d][t].length} foto(s)</small></div>`;
+      Object.keys(porAg).sort().forEach(a => {
+        html += `<div class="muAgente"><div class="muAgNome"><span class="avatar">${esc(a.charAt(0))}</span>${esc(a)} <small>${porAg[a].length}</small></div><div class="muGrade">` +
+          porAg[a].sort((x, y) => x.hora.localeCompare(y.hora)).map(f => `<button class="muFoto" data-f="${esc(f.id)}">
+            <img loading="lazy" src="${thumbMural(f.arquivoId)}" onerror="this.style.opacity=0">
+            ${fotoNova(f) ? '<span class="muNova">NOVA</span>' : ''}${f.denuncias && f.denuncias.length && isAdmin() ? '<span class="muDen" title="Sinalizada">!</span>' : ''}<span class="muHora">${esc(f.hora)}</span>
+            ${f.categoria ? `<span class="muCat">${esc(f.categoria)}</span>` : ''}</button>`).join('') + '</div></div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  $('muLista').innerHTML = html;
+  $('muLista').querySelectorAll('[data-f]').forEach(b => b.onclick = () => verFotoMural(b.dataset.f));
+  const novasAqui = lista.filter(fotoNova).length;
+  $('muLidas').classList.toggle('hide', !novasAqui && !M.novas.n);
+}
+
+/* ---------- Ver uma foto ---------- */
+function verFotoMural(id, lista) {
+  const f = (lista || M.fotos).find(x => x.id === id) || M.novas.ultimas.find(x => x.id === id); if (!f) return;
+  const pode = isAdmin() || f.agente === S.usuario.nome;
+  abrirModal(`<h3>${esc(f.categoria || 'Foto da operação')} <small style="color:#64748b;font-weight:500">${dataBR(f.data)} ${esc(f.hora)}</small></h3>
+    <div class="muGrande"><img src="${thumbMural(f.arquivoId, 1600)}" alt="Foto"></div>
+    <div class="muInfo">
+      <div><b>Agente:</b> ${esc(f.agente)}</div><div><b>Turno:</b> ${esc(turnoCurto(f.turno))}</div>
+      ${f.linha ? `<div><b>Linha:</b> ${esc(f.linha)}</div>` : ''}${f.veiculo ? `<div><b>Veículo:</b> ${esc(f.veiculo)}</div>` : ''}
+      ${f.descricao ? `<div class="full"><b>Descrição:</b> ${esc(f.descricao)}</div>` : ''}
+      ${f.lat ? `<div class="full"><a href="https:\/\/www.google.com/maps?q=${encodeURIComponent(f.lat + ',' + f.lng)}" target="_blank" rel="noopener">Ver local no mapa</a></div>` : ''}
+    </div>
+    ${f.denuncias && f.denuncias.length ? `<div class="muDenAviso">Sinalizada como "não é da operação" por: ${esc(f.denuncias.join(', '))}</div>` : ''}
+    <div class="rodape">${pode ? '<button class="btn btnVerm" id="mvExc">Excluir</button>' : ''}
+      ${f.agente !== S.usuario.nome && (f.denuncias || []).indexOf(S.usuario.nome) < 0 ? '<button class="btn btnBr" id="mvDen">Não é da operação</button>' : ''}
+      <button class="btn btnBr" id="mvBaixar">Baixar</button><button class="btn btnZap" id="mvZap">Compartilhar no WhatsApp</button></div>`, 'muModal');
+  $('mvZap').onclick = () => compartilharFotoMural(f, true);
+  $('mvBaixar').onclick = () => compartilharFotoMural(f, false);
+  if ($('mvDen')) $('mvDen').onclick = async () => {
+    if (!await confirmar('Sinalizar esta foto como "não é da operação"? O administrador vai avaliar e pode excluí-la.', 'Sinalizar')) return;
+    try { f.denuncias = await api('denunciarFotoMural', S.token, f.id); fecharModal(); renderMural(); toast('Foto sinalizada para o administrador. Obrigado!'); }
+    catch (e) { toast(e.message, true); }
+  };
+  if (pode) $('mvExc').onclick = async () => {
+    if (!await confirmar('Excluir esta foto do mural? Ela vai para a lixeira do Drive.')) return;
+    carregando(true);
+    try { await api('excluirFotoMural', S.token, f.id); M.fotos = M.fotos.filter(x => x.id !== f.id); renderMural(); toast('Foto excluída.'); }
+    catch (e) { toast(e.message, true); } finally { carregando(false); }
+  };
+  if (fotoNova(f)) {
+    M.visto.ids.push(f.id);
+    M.novas.ultimas = M.novas.ultimas.filter(x => x.id !== f.id); M.novas.n = Math.max(0, M.novas.n - 1); atualizarSino();
+    api('marcarFotoVista', S.token, [f.id]).catch(() => { });
+    if (S.pag === 'mural') setTimeout(renderMural, 0);
+  }
+}
+async function compartilharFotoMural(f, zap) {
+  carregando(true);
+  try {
+    const r = await api('fotoMuralBase64', S.token, f.id);
+    const bytes = Uint8Array.from(atob(r.base64), c => c.charCodeAt(0));
+    const arq = new File([bytes], r.nome, { type: 'image/jpeg' });
+    const texto = 'SIMOT – ' + (f.categoria || 'Foto da operação') + ' – ' + dataBR(f.data) + ' ' + f.hora + ' – ' + f.agente +
+      (f.linha ? ' – Linha ' + f.linha : '') + (f.veiculo ? ' – Veículo ' + f.veiculo : '') + (f.descricao ? '\n' + f.descricao : '');
+    if (zap && navigator.canShare && navigator.canShare({ files: [arq] })) {
+      try { await navigator.share({ files: [arq], text: texto }); } catch (e) { }
+      return;
+    }
+    const url = URL.createObjectURL(arq); const a = document.createElement('a'); a.href = url; a.download = r.nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (zap) { window.open(LINK_ZAP + encodeURIComponent(texto), '_blank'); toast('A foto foi baixada: anexe-a na conversa do WhatsApp.'); }
+  } catch (e) { toast(e.message, true); } finally { carregando(false); }
+}
+
+/* ---------- Enviar fotos ---------- */
+let MU = null;   // fotos escolhidas no formulário: { file, quando, gps(Promise|obj), url }
+function abrirEnvioMural() {
+  MU = [];
+  const linhas = (S.d.linhas || []).slice().sort((a, b) => String(a.codigo).localeCompare(String(b.codigo)));
+  abrirModal(`<h3><span style="color:var(--laranja)">&#9679;</span> Enviar foto para o Mural</h3>
+    <div class="grade">
+      <div><label>Categoria *</label><select class="inp" id="meCat"><option value="">Escolha…</option>${MURAL_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div><label>Linha (opcional)</label><select class="inp" id="meLinha"><option value="">—</option>${linhas.map(l => `<option value="${esc(l.codigo + ' - ' + l.nome)}">${esc(l.codigo)} - ${esc(l.nome)}</option>`).join('')}</select></div>
+      <div><label>Veículo / ordem (opcional)</label><input class="inp" id="meVeic" inputmode="numeric" placeholder="Ex.: 30161"></div>
+      <div><label>Turno</label><input class="inp" value="${esc(turnoCurto(turnoAgora()))} (pelo horário da foto)" disabled></div>
+      <div class="full"><label>Descrição (opcional)</label><textarea class="inp" id="meDesc" placeholder="O que a foto mostra?"></textarea></div>
+      <div class="full"><label>Fotos (até 5)</label>
+        <div class="muBtns"><button type="button" class="btn btnAm" id="meCam">Tirar foto</button><button type="button" class="btn btnBr" id="meGal">Escolher da galeria</button></div>
+        <input type="file" id="meCamIn" accept="image/*" capture="environment" class="hide"><input type="file" id="meGalIn" accept="image/*" multiple class="hide">
+        <div class="muPrev" id="mePrev"></div>
+        <div class="muDica">Cada foto sai com carimbo: data e hora, agente, turno, categoria, linha, veículo e local.<br><b>Só registros da operação.</b> Fotos pessoais, prints, imagens baixadas, fotos com mais de 2 horas, links, telefones e mensagens que não sejam da operação são bloqueados.</div></div>
+    </div>
+    <div class="rodape"><button class="btn btnBr" onclick="fecharModal()">Cancelar</button><button class="btn btnOk" id="meEnviar">Enviar para o Mural</button></div>`);
+  const prev = () => { $('mePrev').innerHTML = MU.map((m, i) => `<div class="miniArq"><img src="${m.url}">${esc(hhmm(m.quando))}<button class="x" data-i="${i}">×</button></div>`).join('');
+    $('mePrev').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { URL.revokeObjectURL(MU[b.dataset.i].url); MU.splice(b.dataset.i, 1); prev(); }); };
+  let gpsCam = null;
+  $('meCam').onclick = () => { if (MU.length >= 5) return toast('Máximo de 5 fotos por envio.', true); gpsCam = pedirGps(); $('meCamIn').click(); };
+  $('meGal').onclick = () => { if (MU.length >= 5) return toast('Máximo de 5 fotos por envio.', true); $('meGalIn').click(); };
+  $('meCamIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    MU.push({ file: f, quando: new Date(), gps: gpsCam || pedirGps(), url: URL.createObjectURL(f) }); prev(); };
+  $('meGalIn').onchange = async e => { const fs = [...e.target.files].slice(0, 5 - MU.length); e.target.value = '';
+    let recusadas = 0;
+    for (const f of fs) {
+      /* bloqueio: prints de tela, figurinhas e imagens baixadas (PNG/WebP/GIF) e fotos antigas não entram */
+      if (!/jpe?g|heic|heif/i.test(f.type || f.name)) { recusadas++; continue; }
+      const ex = await exifDaFoto(f); const quando = ex.data || (f.lastModified ? new Date(f.lastModified) : new Date());
+      if (Math.abs(Date.now() - quando.getTime()) > 2 * 3600000) { recusadas++; continue; }
+      MU.push({ file: f, quando, gps: ex.gps || pedirGps(), url: URL.createObjectURL(f) }); }
+    prev();
+    if (recusadas) toast(recusadas + ' imagem(ns) recusada(s): o mural aceita só fotos da operação tiradas nas últimas 2 horas (sem prints ou imagens baixadas).', true); };
+  $('meEnviar').onclick = enviarFotosMural;
+}
+async function enviarFotosMural() {
+  if (!MU || !MU.length) return toast('Tire ou escolha pelo menos uma foto.', true);
+  const cat = $('meCat').value, linha = $('meLinha').value, veic = $('meVeic').value.trim(), desc = $('meDesc').value.trim();
+  if (!cat) return toast('Escolha a categoria da operação.', true);
+  if (cat === 'OUTROS' && desc.length < 10) return toast('Para "OUTROS", descreva o que a foto mostra da operação.', true);
+  const prob = problemaTextoMural(desc) || problemaTextoMural(veic);
+  if (prob) return toast(prob, true);
+  carregando(true); await carregarFeriados();
+  let ok = 0, guardadas = 0;
+  try {
+    for (const m of MU) {
+      const gps = m.gps && m.gps.then ? await Promise.race([m.gps, esperar(13000).then(() => null)]) : m.gps;
+      const iso = isoDe(m.quando), turno = turnoDaFoto(iso, m.quando);
+      const extras = [S.usuario.nome + ' · ' + turnoCurto(turno), [cat, linha ? 'Linha ' + linha.split(' - ')[0] : '', veic ? 'Veículo ' + veic : ''].filter(Boolean).join(' · ')];
+      const c = await fotoCarimbada(m.file, m.quando, { gps: gps || null, semEnderecoPadrao: !!m.semEnd, extras });
+      const f = { idLocal: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), data: iso, hora: hhmm(m.quando), turno,
+        categoria: cat, linha, veiculo: veic, descricao: desc, lat: gps ? gps.lat : null, lng: gps ? gps.lng : null, base64: c.base64 };
+      try {
+        if (S.offline || !navigator.onLine) throw new Error('Sem conexão');
+        const r = await api('salvarFotoMural', S.token, f);
+        if (r.data >= M.ini && r.data <= M.fim) M.fotos.unshift(r); ok++;
+      } catch (e) {
+        if (!semRede(e)) throw e;
+        f.thumb = c.thumb;
+        await idbOp('fila', 'readwrite', st => st.put({ idLocal: f.idLocal, chave: chaveUsuario(), criadoEm: Date.now(), mural: f })); guardadas++;
+      }
+      URL.revokeObjectURL(m.url);
+    }
+    MU = null; fecharModal();
+    toast(guardadas ? guardadas + ' foto(s) guardada(s) no celular: vão subir quando a internet voltar.' : ok + ' foto(s) enviada(s) para o Mural!');
+    avisoOffline();
+    if (S.pag === 'mural') carregarMural();
+  } catch (e) { toast(e.message, true); } finally { carregando(false); }
+}
+/* Fotos guardadas sem internet (chamado pelo sincronizar) */
+async function sincronizarMural() {
+  if (!S.token || !navigator.onLine) return 0;
+  const fila = (await filaTodos().catch(() => [])).filter(p => p.mural && p.chave === chaveUsuario());
+  let ok = 0;
+  for (const p of fila) {
+    try { const f = Object.assign({}, p.mural); delete f.thumb; await api('salvarFotoMural', S.token, f); await filaRemover(p.idLocal); ok++; }
+    catch (e) { if (semRede(e) || /SESSAO_EXPIRADA/.test(e.message)) break; }
+  }
+  if (ok) { toast(ok + ' foto(s) guardada(s) foram enviadas ao Mural.'); if (S.pag === 'mural') carregarMural(); }
+  return ok;
+}
+
+/* ---------- Sininho ---------- */
+async function verificarMuralNovas() {
+  if (!S.token || S.offline || !navigator.onLine || document.hidden) return;
+  try { M.novas = await api('contarMuralNovas', S.token); atualizarSino(); } catch (e) { }
+}
+function atualizarSino() {
+  const n = M.novas.n || 0, b = $('sinoNum');
+  b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hide', !n);
+  $('btnSino').title = n ? n + ' foto(s) nova(s) no Mural' : 'Mural de Fotos: nada novo';
+  const nb = $('navMuralNum'); if (nb) { nb.textContent = n > 99 ? '99+' : n; nb.classList.toggle('hide', !n); }
+  if (!$('sinoPainel').classList.contains('hide')) renderSino();
+}
+function renderSino() {
+  const u = M.novas.ultimas || [];
+  $('sinoPainel').innerHTML = `<div class="sinoTopo"><b>Mural de Fotos</b>${M.novas.n ? '<button id="sinoLidas">Marcar todas como lidas</button>' : ''}</div>
+    ${u.length ? u.map(f => `<button class="sinoItem" data-f="${esc(f.id)}"><img src="${thumbMural(f.arquivoId, 120)}" onerror="this.style.opacity=0">
+      <span><b>${esc(f.agente)}</b> enviou ${esc(f.categoria ? f.categoria.toLowerCase() : 'uma foto')}<small>${dataBR(f.data)} ${esc(f.hora)} · ${esc(turnoCurto(f.turno))}</small></span></button>`).join('')
+      : '<div class="sinoVazio">Nenhuma foto nova.</div>'}
+    ${M.novas.n > u.length ? `<div class="sinoVazio">+ ${M.novas.n - u.length} outra(s)</div>` : ''}
+    <button class="sinoAbrir" id="sinoAbrir">Abrir o Mural de Fotos</button>`;
+  $('sinoPainel').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fecharSino(); verFotoMural(b.dataset.f, u); });
+  $('sinoAbrir').onclick = () => { fecharSino(); irPara('mural'); };
+  if ($('sinoLidas')) $('sinoLidas').onclick = todasLidasMural;
+}
+function fecharSino() { $('sinoPainel').classList.add('hide'); }
+async function todasLidasMural() {
+  try { M.visto = await api('marcarMuralTodasLidas', S.token); M.novas = { n: 0, ultimas: [] }; atualizarSino(); if (S.pag === 'mural') renderMural(); toast('Todas as fotos marcadas como lidas.'); }
+  catch (e) { toast(e.message, true); }
+}
+$('btnSino').onclick = e => { e.stopPropagation(); const p = $('sinoPainel'); if (p.classList.contains('hide')) { renderSino(); p.classList.remove('hide'); verificarMuralNovas(); } else fecharSino(); };
+document.addEventListener('click', e => { if (!e.target.closest('#sinoPainel') && !e.target.closest('#btnSino')) fecharSino(); });
+$('muEnviar').onclick = abrirEnvioMural;
+$('muAtualizar').onclick = () => { carregarMural(); verificarMuralNovas(); };
+$('muLidas').onclick = todasLidasMural;
+function iniciarSinoMural() {
+  M.novas = { n: 0, ultimas: [] }; M.fotos = []; M.carregado = false; M.ini = M.fim = ''; atualizarSino();
+  clearInterval(M.timer); M.timer = setInterval(verificarMuralNovas, 60000);
+  verificarMuralNovas();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarMuralNovas(); });
 iniciar();
 </script>
 </body>
