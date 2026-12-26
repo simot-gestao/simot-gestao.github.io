@@ -1335,7 +1335,7 @@ function cameraDoCelular(erro) {
   $('camInput').click();
 }
 /* Câmera aberta dentro do próprio app: o navegador não vai para segundo plano, então o Android não fecha a página por falta de memória */
-async function cameraNaTela() {
+async function cameraNaTela(aoTirar) {   /* aoTirar(canvas, quando): usado pelo Mural de Fotos */
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('sem câmera');
   let frente = false, stream = null;
   const abrir = async () => {
@@ -1363,6 +1363,7 @@ async function cameraNaTela() {
     const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
     fechar();   /* desliga a câmera antes de carimbar: libera a memória do vídeo */
+    if (aoTirar) return aoTirar(c, quando);
     carregando(true);
     try { F.novos.push(await fotoCarimbada(c, quando)); renderArqs(); salvarRascunho(); }
     catch (er) { toast('Não foi possível carimbar a foto: ' + er.message, true); }
@@ -4579,6 +4580,8 @@ async function compartilharFotoMural(f, zap) {
 }
 
 /* ---------- Enviar fotos ---------- */
+/* Canvas -> JPEG pequeno, liberando a memória do canvas */
+const paraBlobPequeno = c => new Promise(ok => c.toBlob(b => { c.width = 0; c.height = 0; ok(b); }, 'image/jpeg', 0.88));
 let MU = null;   // fotos escolhidas no formulário: { file, quando, gps(Promise|obj), url }
 function abrirEnvioMural() {
   MU = [];
@@ -4592,18 +4595,21 @@ function abrirEnvioMural() {
       <div class="full"><label>Descrição (opcional)</label><textarea class="inp" id="meDesc" placeholder="O que a foto mostra?"></textarea></div>
       <div class="full"><label>Fotos (até 5)</label>
         <div class="muBtns"><button type="button" class="btn btnAm" id="meCam">Tirar foto</button><button type="button" class="btn btnBr" id="meGal">Escolher da galeria</button></div>
-        <input type="file" id="meCamIn" accept="image/*" capture="environment" class="hide"><input type="file" id="meGalIn" accept="image/*" multiple class="hide">
+        <input type="file" id="meGalIn" accept="image/*" multiple class="hide">
         <div class="muPrev" id="mePrev"></div>
         <div class="muDica">Cada foto sai com carimbo: data e hora, agente, turno, categoria, linha, veículo e local.<br><b>Só registros da operação.</b> Fotos pessoais, prints, imagens baixadas, fotos com mais de 2 horas, links, telefones e mensagens que não sejam da operação são bloqueados.</div></div>
     </div>
     <div class="rodape"><button class="btn btnBr" onclick="fecharModal()">Cancelar</button><button class="btn btnOk" id="meEnviar">Enviar para o Mural</button></div>`);
   const prev = () => { $('mePrev').innerHTML = MU.map((m, i) => `<div class="miniArq"><img src="${m.url}">${esc(hhmm(m.quando))}<button class="x" data-i="${i}">×</button></div>`).join('');
     $('mePrev').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { URL.revokeObjectURL(MU[b.dataset.i].url); MU.splice(b.dataset.i, 1); prev(); }); };
-  let gpsCam = null;
-  $('meCam').onclick = () => { if (MU.length >= 5) return toast('Máximo de 5 fotos por envio.', true); gpsCam = pedirGps(); $('meCamIn').click(); };
+  /* Mesma câmera dos lançamentos: abre dentro do app (a página não sai da tela, então o Android não a fecha por falta de memória) */
+  $('meCam').onclick = () => {
+    if (MU.length >= 5) return toast('Máximo de 5 fotos por envio.', true);
+    const gps = pedirGps();
+    cameraNaTela((c, quando) => paraBlobPequeno(c).then(bl => { MU.push({ file: bl, quando, gps, url: URL.createObjectURL(bl) }); prev(); }))
+      .catch(() => { toast('A câmera do app não abriu neste celular. Tire a foto com a câmera normal e escolha pela Galeria (sai carimbada igual).', true); $('meGalIn').click(); });
+  };
   $('meGal').onclick = () => { if (MU.length >= 5) return toast('Máximo de 5 fotos por envio.', true); $('meGalIn').click(); };
-  $('meCamIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    MU.push({ file: f, quando: new Date(), gps: gpsCam || pedirGps(), url: URL.createObjectURL(f) }); prev(); };
   $('meGalIn').onchange = async e => { const fs = [...e.target.files].slice(0, 5 - MU.length); e.target.value = '';
     let recusadas = 0;
     for (const f of fs) {
@@ -4611,7 +4617,8 @@ function abrirEnvioMural() {
       if (!/jpe?g|heic|heif/i.test(f.type || f.name)) { recusadas++; continue; }
       const ex = await exifDaFoto(f); const quando = ex.data || (f.lastModified ? new Date(f.lastModified) : new Date());
       if (Math.abs(Date.now() - quando.getTime()) > 2 * 3600000) { recusadas++; continue; }
-      MU.push({ file: f, quando, gps: ex.gps || pedirGps(), url: URL.createObjectURL(f) }); }
+      const bl = await paraBlobPequeno(await canvasReduzido(f));   /* reduz já: não guarda a foto de 12 MP na memória */
+      MU.push({ file: bl, quando, gps: ex.gps || pedirGps(), url: URL.createObjectURL(bl) }); }
     prev();
     if (recusadas) toast(recusadas + ' imagem(ns) recusada(s): o mural aceita só fotos da operação tiradas nas últimas 2 horas (sem prints ou imagens baixadas).', true); };
   $('meEnviar').onclick = enviarFotosMural;
