@@ -449,7 +449,7 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
 .muHora{left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff}.muCat{right:6px;bottom:6px;background:rgba(14,42,71,.85);color:#f5c50b;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muNova{left:6px;top:6px;background:#ef4444;color:#fff}.muTagPend{right:6px;top:6px;background:#fef3c7;color:#92400e}.muDen{right:6px;top:6px;background:#b91c1c;color:#fff}
 .muPend{padding:14px 16px;margin-bottom:14px;background:#fffbeb;border-color:#fcd34d}.muPend .muGrade{margin-top:10px}
-.muGrande{background:#0f172a;border-radius:12px;overflow:hidden;text-align:center}.muGrande img{max-width:100%;max-height:65vh;display:block;margin:0 auto}
+.muGrande{position:relative;background:#0f172a;border-radius:12px;overflow:hidden;text-align:center;min-height:160px}.muCarregando{position:absolute;left:0;right:0;bottom:10px;color:#e2e8f0;font-size:12.5px}.muGrande img{max-width:100%;max-height:65vh;display:block;margin:0 auto}
 .muInfo{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:14px 2px;font-size:13.5px}.muInfo .full{grid-column:1/-1}
 .muDenAviso{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:6px}
 .muModal .rodape{flex-wrap:wrap;gap:8px}.muModal .rodape .btn{flex:1 1 auto;justify-content:center}
@@ -4439,7 +4439,22 @@ $('logoLogin').innerHTML = logoHTML(''); $('logoTopo').innerHTML = logoHTML('');
    ========================================================= */
 const MURAL_CATS = ['AVARIA', 'INFRAÇÃO', 'OCORRÊNCIA', 'ACIDENTE', 'FROTA / OPERAÇÃO', 'LOTAÇÃO / FILA', 'FISCALIZAÇÃO', 'INFRAESTRUTURA', 'OUTROS'];
 const M = { ini: '', fim: '', turno: 'Todos', agente: '', cat: '', q: '', est: '', fotos: [], pend: [], visto: { ate: '', ids: [] }, novas: { n: 0, ultimas: [] }, carregado: false, timer: null };
-const thumbMural = (id, w) => 'https:\/\/drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 400);
+/* As fotos vêm pelo servidor do app (não dependem de estar logado no Google Drive) */
+const MINI = {}, MINI_PEDIDAS = {};
+const SEM_FOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+async function carregarMiniaturas(raiz) {
+  const els = [...(raiz || document).querySelectorAll('img[data-mini]')];
+  els.forEach(im => { if (MINI[im.dataset.mini]) im.src = MINI[im.dataset.mini]; });
+  const faltam = [...new Set(els.map(im => im.dataset.mini).filter(id => !MINI[id] && !MINI_PEDIDAS[id]))];
+  for (let i = 0; i < faltam.length; i += 12) {
+    const lote = faltam.slice(i, i + 12); lote.forEach(id => MINI_PEDIDAS[id] = 1);
+    try {
+      const r = await api('miniaturasMural', S.token, lote);
+      Object.assign(MINI, r);
+      document.querySelectorAll('img[data-mini]').forEach(im => { if (r[im.dataset.mini]) im.src = r[im.dataset.mini]; });
+    } catch (e) { lote.forEach(id => delete MINI_PEDIDAS[id]); }
+  }
+}
 const turnoDaFoto = (iso, d) => diaEspecial(iso) ? 'INTEGRAL' : (d.getHours() < 13 ? 'MATUTINO' : 'VESPERTINO/NOTURNO');
 const isoDe = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -4511,7 +4526,7 @@ function renderMural() {
       Object.keys(porAg).sort().forEach(a => {
         html += `<div class="muAgente"><div class="muAgNome"><span class="avatar">${esc(a.charAt(0))}</span>${esc(a)} <small>${porAg[a].length}</small></div><div class="muGrade">` +
           porAg[a].sort((x, y) => x.hora.localeCompare(y.hora)).map(f => `<button class="muFoto" data-f="${esc(f.id)}">
-            <img loading="lazy" src="${thumbMural(f.arquivoId)}" onerror="this.style.opacity=0">
+            <img src="${MINI[f.id] || SEM_FOTO}" data-mini="${esc(f.id)}">
             ${fotoNova(f) ? '<span class="muNova">NOVA</span>' : ''}${f.denuncias && f.denuncias.length && isAdmin() ? '<span class="muDen" title="Sinalizada">!</span>' : ''}<span class="muHora">${esc(f.hora)}</span>
             ${f.categoria ? `<span class="muCat">${esc(f.categoria)}</span>` : ''}</button>`).join('') + '</div></div>';
       });
@@ -4521,6 +4536,7 @@ function renderMural() {
   });
   $('muLista').innerHTML = html;
   $('muLista').querySelectorAll('[data-f]').forEach(b => b.onclick = () => verFotoMural(b.dataset.f));
+  carregarMiniaturas($('muLista'));
   const novasAqui = lista.filter(fotoNova).length;
   $('muLidas').classList.toggle('hide', !novasAqui && !M.novas.n);
 }
@@ -4530,7 +4546,7 @@ function verFotoMural(id, lista) {
   const f = (lista || M.fotos).find(x => x.id === id) || M.novas.ultimas.find(x => x.id === id); if (!f) return;
   const pode = isAdmin() || f.agente === S.usuario.nome;
   abrirModal(`<h3>${esc(f.categoria || 'Foto da operação')} <small style="color:#64748b;font-weight:500">${dataBR(f.data)} ${esc(f.hora)}</small></h3>
-    <div class="muGrande"><img src="${thumbMural(f.arquivoId, 1600)}" alt="Foto"></div>
+    <div class="muGrande"><img id="mvImg" src="${MINI[f.id] || SEM_FOTO}" alt="Foto"><div class="muCarregando" id="mvCarr">Carregando a foto…</div></div>
     <div class="muInfo">
       <div><b>Agente:</b> ${esc(f.agente)}</div><div><b>Turno:</b> ${esc(turnoCurto(f.turno))}</div>
       ${f.linha ? `<div><b>Linha:</b> ${esc(f.linha)}</div>` : ''}${f.veiculo ? `<div><b>Veículo:</b> ${esc(f.veiculo)}</div>` : ''}
@@ -4541,6 +4557,8 @@ function verFotoMural(id, lista) {
     <div class="rodape">${pode ? '<button class="btn btnVerm" id="mvExc">Excluir</button>' : ''}
       ${f.agente !== S.usuario.nome && (f.denuncias || []).indexOf(S.usuario.nome) < 0 ? '<button class="btn btnBr" id="mvDen">Não é da operação</button>' : ''}
       <button class="btn btnBr" id="mvBaixar">Baixar</button><button class="btn btnZap" id="mvZap">Compartilhar no WhatsApp</button></div>`, 'muModal');
+  api('fotoMuralBase64', S.token, f.id).then(r => { const im = $('mvImg'); if (im) { im.src = 'data:image/jpeg;base64,' + r.base64; $('mvCarr').remove(); } })
+    .catch(e => { const c = $('mvCarr'); if (c) c.textContent = 'Não foi possível abrir a foto: ' + e.message; });
   $('mvZap').onclick = () => compartilharFotoMural(f, true);
   $('mvBaixar').onclick = () => compartilharFotoMural(f, false);
   if ($('mvDen')) $('mvDen').onclick = async () => {
@@ -4639,7 +4657,8 @@ async function enviarFotosMural() {
       const extras = [S.usuario.nome + ' · ' + turnoCurto(turno), [cat, linha ? 'Linha ' + linha.split(' - ')[0] : '', veic ? 'Veículo ' + veic : ''].filter(Boolean).join(' · ')];
       const c = await fotoCarimbada(m.file, m.quando, { gps: gps || null, semEnderecoPadrao: !!m.semEnd, extras });
       const f = { idLocal: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), data: iso, hora: hhmm(m.quando), turno,
-        categoria: cat, linha, veiculo: veic, descricao: desc, lat: gps ? gps.lat : null, lng: gps ? gps.lng : null, base64: c.base64 };
+        categoria: cat, linha, veiculo: veic, descricao: desc, lat: gps ? gps.lat : null, lng: gps ? gps.lng : null, base64: c.base64,
+        miniatura: (c.thumb || '').split(',')[1] || '' };
       try {
         if (S.offline || !navigator.onLine) throw new Error('Sem conexão');
         const r = await api('salvarFotoMural', S.token, f);
@@ -4663,7 +4682,7 @@ async function sincronizarMural() {
   const fila = (await filaTodos().catch(() => [])).filter(p => p.mural && p.chave === chaveUsuario());
   let ok = 0;
   for (const p of fila) {
-    try { const f = Object.assign({}, p.mural); delete f.thumb; await api('salvarFotoMural', S.token, f); await filaRemover(p.idLocal); ok++; }
+    try { const f = Object.assign({}, p.mural); if (!f.miniatura && f.thumb) f.miniatura = f.thumb.split(',')[1]; delete f.thumb; await api('salvarFotoMural', S.token, f); await filaRemover(p.idLocal); ok++; }
     catch (e) { if (semRede(e) || /SESSAO_EXPIRADA/.test(e.message)) break; }
   }
   if (ok) { toast(ok + ' foto(s) guardada(s) foram enviadas ao Mural.'); if (S.pag === 'mural') carregarMural(); }
@@ -4685,7 +4704,7 @@ function atualizarSino() {
 function renderSino() {
   const u = M.novas.ultimas || [];
   $('sinoPainel').innerHTML = `<div class="sinoTopo"><b>Mural de Fotos</b>${M.novas.n ? '<button id="sinoLidas">Marcar todas como lidas</button>' : ''}</div>
-    ${u.length ? u.map(f => `<button class="sinoItem" data-f="${esc(f.id)}"><img src="${thumbMural(f.arquivoId, 120)}" onerror="this.style.opacity=0">
+    ${u.length ? u.map(f => `<button class="sinoItem" data-f="${esc(f.id)}"><img src="${MINI[f.id] || SEM_FOTO}" data-mini="${esc(f.id)}">
       <span><b>${esc(f.agente)}</b> enviou ${esc(f.categoria ? f.categoria.toLowerCase() : 'uma foto')}<small>${dataBR(f.data)} ${esc(f.hora)} · ${esc(turnoCurto(f.turno))}</small></span></button>`).join('')
       : '<div class="sinoVazio">Nenhuma foto nova.</div>'}
     ${M.novas.n > u.length ? `<div class="sinoVazio">+ ${M.novas.n - u.length} outra(s)</div>` : ''}
@@ -4693,6 +4712,7 @@ function renderSino() {
   $('sinoPainel').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fecharSino(); verFotoMural(b.dataset.f, u); });
   $('sinoAbrir').onclick = () => { fecharSino(); irPara('mural'); };
   if ($('sinoLidas')) $('sinoLidas').onclick = todasLidasMural;
+  carregarMiniaturas($('sinoPainel'));
 }
 function fecharSino() { $('sinoPainel').classList.add('hide'); }
 async function todasLidasMural() {
