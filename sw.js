@@ -1,6 +1,6 @@
 /* SIMOT – guarda a tela do app no celular para abrir sem internet.
    Os dados (lançamentos guardados sem internet) ficam no próprio app, não aqui. */
-const VERSAO = 'simot-v10';
+const VERSAO = 'simot-v11';
 const BASICOS = ['./', 'index.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'];
 
