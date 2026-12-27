@@ -4938,12 +4938,30 @@ async function gerarRelatorioFrota(ini, fim, est) {
     await libsPdf();
     const viagens = (await dadosFrotaGeral(ini, fim, est)).filter(v => v.Data >= ini && v.Data <= fim);
     if (!viagens.length) return toast('Nenhuma viagem da Frota Reguladora neste período' + (est === 'TODAS' ? '.' : ' em ' + nomeEst(est) + '.'), true);
-    const doc = montarPdfFrota(viagens, ini, fim, est);
+    const dg = await api('getDadosGeraisPeriodo', S.token, ini, fim).catch(() => []);
+    const doc = montarPdfFrota(viagens, ini, fim, est, previsaoFrota(dg));
     const nome = 'Relatório Frota Reguladora - ' + (est === 'TODAS' ? 'Todas as estações' : nomeEst(est)) + ' - ' + dataBR(ini).split('/').join('-') + ' a ' + dataBR(fim).split('/').join('-');
     doc.save(nome.replace(/[\\/:*?"<>|]/g, '-') + '.pdf');
     toast('Relatório gerado: ' + viagens.length + ' viagem(ns) da frota reguladora.');
   } catch (e) { console.error(e); toast(e.message, true); } finally { carregando(false); }
 }
+/* Frota prevista por dia e empresa, a partir da "Frota programada" dos Dados Gerais (Estação Pirajá).
+   Um dia pode ter mais de um relatório (manhã/tarde): vale o maior número informado. Sem informação: padrão 2 + 2. */
+const FROTA_PADRAO = { m: 2, t: 2 };
+function previsaoFrota(dg) {
+  const p = {};
+  (Array.isArray(dg) ? dg : (dg && dg.lista) || []).forEach(d => {
+    if (!d || !d.Data) return;
+    [['OTTRANS', 'Ottrans'], ['PLATAFORMA', 'Plataforma']].forEach(([emp, c]) => {
+      const m = parseInt(d[c + 'Manha'], 10), t = parseInt(d[c + 'Tarde'], 10);
+      if (isNaN(m) && isNaN(t)) return;
+      const k = d.Data + '|' + emp, x = p[k] || { m: 0, t: 0 };
+      p[k] = { m: Math.max(x.m, isNaN(m) ? 0 : m), t: Math.max(x.t, isNaN(t) ? 0 : t) };
+    });
+  });
+  return p;
+}
+const turnoFrota = h => String(h || '') < '13:00' ? 'm' : 't';
 function resumoFrota(l) {
   const pax = r => Number(r.Passageiros) || 0;
   const tot = l.reduce((t, r) => t + pax(r), 0);
@@ -4954,7 +4972,8 @@ function resumoFrota(l) {
   return { n: l.length, pax: tot, med: l.length ? tot / l.length : 0, veics: new Set(l.map(r => r.Ordem).filter(Boolean)).size,
     linhas: new Set(l.map(r => r.LinhaCodigo).filter(Boolean)).size, dias: new Set(l.map(r => r.Data)).size, agrupa };
 }
-function montarPdfFrota(viagens, ini, fim, est) {
+function montarPdfFrota(viagens, ini, fim, est, prev) {
+  prev = prev || {};
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const W = 210, H = 297, M = 14, LW = W - 2 * M;
@@ -5019,11 +5038,48 @@ function montarPdfFrota(viagens, ini, fim, est) {
     const veicDe = x => [...new Set(x.map(r => r.Ordem).filter(Boolean))].sort();
     const emp = R.agrupa(r => r.Empresa || 'SEM EMPRESA').sort((a, b) => b.n - a.n);
     const empDia = R.agrupa(r => r.Data + '|' + (r.Empresa || 'SEM EMPRESA')).sort((a, b) => a.k.localeCompare(b.k) || b.n - a.n);
-    tabela(['Dia', 'Empresa', 'Viagens', 'Passageiros', 'Média/viagem', 'Veículos que operaram'],
-      empDia.map(g => { const [d, e] = g.k.split('|'); return [dataBR(d) + ' (' + tituloCaso(diaSemana(d)).slice(0, 3) + ')', e, nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).join(', ')]; }),
-      { rodapes: emp.map(g => ['TOTAL', g.k, nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).length + ' veículo(s)'])
-          .concat(emp.length > 1 ? [['TOTAL GERAL', '', nBR(R.n), nBR(R.pax), f1(R.med), nBR(R.veics) + ' veículo(s)']] : []),
-        colunas: { 0: { halign: 'center', cellWidth: 30 }, 2: NUM, 3: NUM, 4: NUM, 5: { fontSize: 7.5 } } });
+    /* previsto x operou, por turno (manhã até 13h / tarde): o mesmo carro nos dois turnos ocupa as duas vagas */
+    const cmp = (d, e, x) => {
+      const pv = prev[d + '|' + e] || null;
+      const pr = pv || FROTA_PADRAO, padrao = !pv;
+      const op = { m: new Set(x.filter(r => turnoFrota(r.Hora) === 'm').map(r => r.Ordem).filter(Boolean)).size, t: new Set(x.filter(r => turnoFrota(r.Hora) === 't').map(r => r.Ordem).filter(Boolean)).size };
+      const falta = Math.max(0, pr.m - op.m) + Math.max(0, pr.t - op.t);
+      return { pr, op, padrao, falta };
+    };
+    let totFaltas = {};
+    const linhasEmp = empDia.map(g => {
+      const [d, e] = g.k.split('|'), c = cmp(d, e, g.l);
+      const t = totFaltas[e] = totFaltas[e] || { prev: 0, op: 0, dias: 0, diasFalta: 0 };
+      t.prev += c.pr.m + c.pr.t; t.op += Math.min(c.op.m, c.pr.m) + Math.min(c.op.t, c.pr.t); t.dias++; if (c.falta) t.diasFalta++;
+      return [dataBR(d).slice(0, 5) + ' ' + tituloCaso(diaSemana(d)).slice(0, 3), e,
+        (c.pr.m + c.pr.t) + ' (' + c.pr.m + '+' + c.pr.t + ')' + (c.padrao ? '*' : ''), (c.op.m + c.op.t) + ' (' + c.op.m + '+' + c.op.t + ')',
+        c.falta ? 'FALTOU ' + c.falta : 'COMPLETA', nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).join(', ')];
+    });
+    const usouPadrao = linhasEmp.some(r => /\*$/.test(r[2]));
+    cabe(18);
+    doc.autoTable({ startY: y, head: [['Dia', 'Empresa', 'Previstos\n(M+T)', 'Operaram\n(M+T)', 'Frota', 'Viagens', 'Passag.', 'Média pass.\npor viagem', 'Veículos que operaram']],
+      body: linhasEmp,
+      foot: emp.map(g => { const t = totFaltas[g.k] || { prev: 0, op: 0, dias: 0, diasFalta: 0 };
+          return ['TOTAL', g.k, nBR(t.prev), nBR(t.op), t.diasFalta ? t.diasFalta + (t.diasFalta > 1 ? ' dias c/ falta' : ' dia c/ falta') : 'SEM FALTAS', nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).length + ' veículo(s)']; })
+        .concat(emp.length > 1 ? [['TOTAL GERAL', '', '', '', '', nBR(R.n), nBR(R.pax), f1(R.med), nBR(R.veics) + ' veículo(s)']] : []),
+      margin: { left: M, right: M, top: M, bottom: 18 }, theme: 'grid', showFoot: 'lastPage',
+      styles: { font: 'helvetica', fontSize: 7.8, cellPadding: 1.4, textColor: TXT, lineColor: [148, 163, 184], lineWidth: 0.15, overflow: 'linebreak', valign: 'middle' },
+      headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', fontSize: 7.5 },
+      footStyles: { fillColor: [241, 245, 249], textColor: NAVY, fontStyle: 'bold', fontSize: 7.5 },
+      columnStyles: { 0: { halign: 'center', cellWidth: 19 }, 1: { cellWidth: 22 }, 2: { halign: 'center', cellWidth: 15 }, 3: { halign: 'center', cellWidth: 15 }, 4: { halign: 'center', cellWidth: 19, fontStyle: 'bold' },
+        5: { halign: 'right', cellWidth: 14 }, 6: { halign: 'right', cellWidth: 14 }, 7: { halign: 'right', cellWidth: 17 }, 8: { fontSize: 6.8 } },
+      didParseCell: h => {
+        if (h.section === 'foot') { h.cell.styles.halign = [2, 3, 4].includes(h.column.index) ? 'center' : ([5, 6, 7].includes(h.column.index) ? 'right' : 'left'); return; }
+        if (h.section === 'head') { h.cell.styles.valign = 'middle'; return; }
+        if (h.section !== 'body') return;
+        const falta = /^FALTOU/.test(h.row.raw[4]);
+        if (falta) { h.cell.styles.fillColor = [254, 226, 226]; if (h.column.index === 4) h.cell.styles.textColor = [185, 28, 28]; }
+        else if (h.column.index === 4) h.cell.styles.textColor = [21, 128, 61];
+      } });
+    y = doc.lastAutoTable.finalY + 3;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...CINZA);
+    doc.text('Previstos: frota programada nos Dados Gerais do relatório diário (manhã + tarde). Operaram: veículos diferentes em cada turno (manhã até 13h).' + (usouPadrao ? ' * Dia sem frota programada informada: considerado o padrão de 4 (2+2).' : ''), M, y + 2, { maxWidth: LW });
+    y += usouPadrao ? 9 : 6;
     titulo('Por linha', 11);
     const lin = R.agrupa(r => r.LinhaCodigo || '—').sort((a, b) => b.n - a.n || b.p - a.p);
     tabela(['Linha', 'Nome da linha', 'Viagens', 'Passageiros', 'Média/viagem'],
