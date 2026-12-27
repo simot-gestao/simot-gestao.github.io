@@ -4968,7 +4968,8 @@ function montarPdfFrota(viagens, ini, fim, est) {
   const tabela = (cab, linhas, op) => {
     op = op || {};
     cabe(18);
-    const rod = op.rodape ? [op.rodape.map((t, i) => ({ content: t, styles: (op.colunas || {})[i] || {} }))] : undefined;
+    const rods = op.rodapes || (op.rodape ? [op.rodape] : null);
+    const rod = rods ? rods.map(rr => rr.map((t, i) => ({ content: t, styles: Object.assign({}, (op.colunas || {})[i] || {}, { fontSize: 8.5 }) }))) : undefined;
     doc.autoTable({ startY: y, head: [cab], body: linhas, foot: rod, margin: { left: M, right: M, top: M, bottom: 18 }, theme: 'grid',
       styles: { font: 'helvetica', fontSize: op.tam || 8.5, cellPadding: 1.6, textColor: TXT, lineColor: [148, 163, 184], lineWidth: 0.15, overflow: 'linebreak' },
       headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
@@ -5013,11 +5014,16 @@ function montarPdfFrota(viagens, ini, fim, est) {
     doc.setFillColor(...NAVY); doc.rect(M, y, LW, 10, 'F');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(255, 255, 255); doc.text(nomeEst(e).toUpperCase(), M + 4, y + 6.8); y += 15;
     if (ests.length > 1) cartoes([[nBR(R.n), 'viagens'], [nBR(R.pax), 'passageiros'], [f1(R.med), 'média por viagem'], [nBR(R.veics), 'veículos'], [nBR(R.dias), 'dias com operação']]);
-    titulo('Por empresa', 11);
-    const emp = R.agrupa(r => r.Empresa || 'SEM EMPRESA', x => ({ v: new Set(x.map(r => r.Ordem).filter(Boolean)).size })).sort((a, b) => b.n - a.n);
-    tabela(['Empresa', 'Viagens', 'Passageiros', 'Média/viagem', 'Veículos que operaram'],
-      emp.map(g => [g.k, nBR(g.n), nBR(g.p), f1(g.med), [...new Set(g.l.map(r => r.Ordem).filter(Boolean))].sort().join(', ')]),
-      { rodape: ['TOTAL', nBR(R.n), nBR(R.pax), f1(R.med), nBR(R.veics) + ' veículo(s)'], colunas: { 1: NUM, 2: NUM, 3: NUM } });
+    /* Por empresa, dia a dia (substitui a antiga tabela "Por dia"): no fim, o total de cada empresa e o total geral */
+    titulo('Por empresa e dia', 11);
+    const veicDe = x => [...new Set(x.map(r => r.Ordem).filter(Boolean))].sort();
+    const emp = R.agrupa(r => r.Empresa || 'SEM EMPRESA').sort((a, b) => b.n - a.n);
+    const empDia = R.agrupa(r => r.Data + '|' + (r.Empresa || 'SEM EMPRESA')).sort((a, b) => a.k.localeCompare(b.k) || b.n - a.n);
+    tabela(['Dia', 'Empresa', 'Viagens', 'Passageiros', 'Média/viagem', 'Veículos que operaram'],
+      empDia.map(g => { const [d, e] = g.k.split('|'); return [dataBR(d) + ' (' + tituloCaso(diaSemana(d)).slice(0, 3) + ')', e, nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).join(', ')]; }),
+      { rodapes: emp.map(g => ['TOTAL', g.k, nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).length + ' veículo(s)'])
+          .concat(emp.length > 1 ? [['TOTAL GERAL', '', nBR(R.n), nBR(R.pax), f1(R.med), nBR(R.veics) + ' veículo(s)']] : []),
+        colunas: { 0: { halign: 'center', cellWidth: 30 }, 2: NUM, 3: NUM, 4: NUM, 5: { fontSize: 7.5 } } });
     titulo('Por linha', 11);
     const lin = R.agrupa(r => r.LinhaCodigo || '—').sort((a, b) => b.n - a.n || b.p - a.p);
     tabela(['Linha', 'Nome da linha', 'Viagens', 'Passageiros', 'Média/viagem'],
@@ -5027,10 +5033,6 @@ function montarPdfFrota(viagens, ini, fim, est) {
       tabela(['Motivo', 'Viagens', 'Passageiros', 'Média/viagem'],
         R.agrupa(motivo).sort((a, b) => b.n - a.n).map(g => [g.k, nBR(g.n), nBR(g.p), f1(g.med)]), { colunas: { 1: NUM, 2: NUM, 3: NUM } });
     }
-    titulo('Por dia', 11);
-    tabela(['Data', 'Dia da semana', 'Viagens', 'Passageiros', 'Média/viagem'],
-      R.agrupa(r => r.Data).sort((a, b) => a.k.localeCompare(b.k)).map(g => [dataBR(g.k), tituloCaso(diaSemana(g.k)), nBR(g.n), nBR(g.p), f1(g.med)]),
-      { rodape: ['TOTAL', '', nBR(R.n), nBR(R.pax), f1(R.med)], colunas: { 0: CEN, 2: NUM, 3: NUM, 4: NUM } });
     titulo('Viagens realizadas', 11);
     tabela(['Data', 'Hora', 'Empresa', 'Veículo', 'Linha', 'Motivo', 'Cat. inicial', 'Cat. final', 'Pass.'],
       l.slice().sort((a, b) => (a.Data + a.Hora).localeCompare(b.Data + b.Hora)).map(r => [dataBR(r.Data), r.Hora, r.Empresa, r.Ordem, r.LinhaCodigo, motivo(r), r.CatInicial, r.CatFinal, nBR(r.Passageiros)]),
