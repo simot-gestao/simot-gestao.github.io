@@ -5038,26 +5038,25 @@ function montarPdfFrota(viagens, ini, fim, est, prev) {
     const veicDe = x => [...new Set(x.map(r => r.Ordem).filter(Boolean))].sort();
     const emp = R.agrupa(r => r.Empresa || 'SEM EMPRESA').sort((a, b) => b.n - a.n);
     const empDia = R.agrupa(r => r.Data + '|' + (r.Empresa || 'SEM EMPRESA')).sort((a, b) => a.k.localeCompare(b.k) || b.n - a.n);
-    /* previsto x operou, por turno (manhã até 13h / tarde): o mesmo carro nos dois turnos ocupa as duas vagas */
+    /* previsto x operou no dia: previsto = frota programada (manhã + tarde); operaram = veículos diferentes no dia */
     const cmp = (d, e, x) => {
-      const pv = prev[d + '|' + e] || null;
-      const pr = pv || FROTA_PADRAO, padrao = !pv;
-      const op = { m: new Set(x.filter(r => turnoFrota(r.Hora) === 'm').map(r => r.Ordem).filter(Boolean)).size, t: new Set(x.filter(r => turnoFrota(r.Hora) === 't').map(r => r.Ordem).filter(Boolean)).size };
-      const falta = Math.max(0, pr.m - op.m) + Math.max(0, pr.t - op.t);
-      return { pr, op, padrao, falta };
+      const pv = prev[d + '|' + e] || null, padrao = !pv;
+      const pr = pv ? pv.m + pv.t : FROTA_PADRAO.m + FROTA_PADRAO.t;
+      const op = new Set(x.map(r => r.Ordem).filter(Boolean)).size;
+      return { pr, op, padrao, falta: Math.max(0, pr - op) };
     };
     let totFaltas = {};
     const linhasEmp = empDia.map(g => {
       const [d, e] = g.k.split('|'), c = cmp(d, e, g.l);
       const t = totFaltas[e] = totFaltas[e] || { prev: 0, op: 0, dias: 0, diasFalta: 0 };
-      t.prev += c.pr.m + c.pr.t; t.op += Math.min(c.op.m, c.pr.m) + Math.min(c.op.t, c.pr.t); t.dias++; if (c.falta) t.diasFalta++;
+      t.prev += c.pr; t.op += c.op; t.dias++; if (c.falta) t.diasFalta++;
       return [dataBR(d).slice(0, 5) + ' ' + tituloCaso(diaSemana(d)).slice(0, 3), e,
-        (c.pr.m + c.pr.t) + ' (' + c.pr.m + '+' + c.pr.t + ')' + (c.padrao ? '*' : ''), (c.op.m + c.op.t) + ' (' + c.op.m + '+' + c.op.t + ')',
+        c.pr + (c.padrao ? '*' : ''), String(c.op),
         c.falta ? 'FALTOU ' + c.falta : 'COMPLETA', nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).join(', ')];
     });
     const usouPadrao = linhasEmp.some(r => /\*$/.test(r[2]));
     cabe(18);
-    doc.autoTable({ startY: y, head: [['Dia', 'Empresa', 'Previstos\n(M+T)', 'Operaram\n(M+T)', 'Frota', 'Viagens', 'Passag.', 'Média pass.\npor viagem', 'Veículos que operaram']],
+    doc.autoTable({ startY: y, head: [['Dia', 'Empresa', 'Previstos', 'Operaram', 'Frota', 'Viagens', 'Passag.', 'Média pass.\npor viagem', 'Veículos que operaram']],
       body: linhasEmp,
       foot: emp.map(g => { const t = totFaltas[g.k] || { prev: 0, op: 0, dias: 0, diasFalta: 0 };
           return ['TOTAL', g.k, nBR(t.prev), nBR(t.op), t.diasFalta ? t.diasFalta + (t.diasFalta > 1 ? ' dias c/ falta' : ' dia c/ falta') : 'SEM FALTAS', nBR(g.n), nBR(g.p), f1(g.med), veicDe(g.l).length + ' veículo(s)']; })
@@ -5078,7 +5077,7 @@ function montarPdfFrota(viagens, ini, fim, est, prev) {
       } });
     y = doc.lastAutoTable.finalY + 3;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...CINZA);
-    doc.text('Previstos: frota programada nos Dados Gerais do relatório diário (manhã + tarde). Operaram: veículos diferentes em cada turno (manhã até 13h).' + (usouPadrao ? ' * Dia sem frota programada informada: considerado o padrão de 4 (2+2).' : ''), M, y + 2, { maxWidth: LW });
+    doc.text('Previstos: frota programada nos Dados Gerais do relatório diário. Operaram: veículos diferentes que vieram para a operação no dia.' + (usouPadrao ? ' * Dia sem frota programada informada: considerado o padrão de 4 veículos.' : ''), M, y + 2, { maxWidth: LW });
     y += usouPadrao ? 9 : 6;
     titulo('Por linha', 11);
     const lin = R.agrupa(r => r.LinhaCodigo || '—').sort((a, b) => b.n - a.n || b.p - a.p);
