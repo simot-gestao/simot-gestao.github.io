@@ -5262,7 +5262,7 @@ function textoResumoFrota(viagens, est) {
     const blocos = dias.map(d => {
       const x = l.filter(v => v.Data === d);
       const emps = [...new Set(x.map(v => v.Empresa || 'SEM EMPRESA'))].sort();
-      return ['•DIA ' + dataBR(d) + ' - ' + diaSemana(d)].concat(emps.map(em => {
+      return ['*•DIA ' + dataBR(d) + ' - ' + diaSemana(d) + '*'].concat(emps.map(em => {   /* *...* = negrito no WhatsApp */
         const y = x.filter(v => (v.Empresa || 'SEM EMPRESA') === em);
         const veic = [...new Set(y.map(v => v.Ordem).filter(Boolean))];
         const pax = y.reduce((t, v) => t + (Number(v.Passageiros) || 0), 0);
