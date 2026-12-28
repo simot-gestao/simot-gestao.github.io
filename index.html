@@ -5258,16 +5258,21 @@ function textoResumoFrota(viagens, est) {
     const l = viagens.filter(v => v.Estacao === e).sort((a, b) => (a.Data + a.Hora).localeCompare(b.Data + b.Hora));
     const cod = CODIGO_REGULADORA[e];
     const dias = [...new Set(l.map(v => v.Data))];
+    /* um dia por bloco; dentro do dia, separado por empresa */
     const blocos = dias.map(d => {
       const x = l.filter(v => v.Data === d);
-      const veic = [...new Set(x.map(v => v.Ordem).filter(Boolean))];
-      const pax = x.reduce((t, v) => t + (Number(v.Passageiros) || 0), 0);
-      return ['•DIA ' + dataBR(d) + ' - ' + diaSemana(d),
-        doisDig(veic.length) + (veic.length === 1 ? ' VEÍCULO: ' : ' VEÍCULOS: ') + veic.join(', '),
-        'V. REALIZADAS: ' + doisDig(x.length),
-        'P. TRANSPORTADOS: ' + pax].join('\n');
+      const emps = [...new Set(x.map(v => v.Empresa || 'SEM EMPRESA'))].sort();
+      return ['•DIA ' + dataBR(d) + ' - ' + diaSemana(d)].concat(emps.map(em => {
+        const y = x.filter(v => (v.Empresa || 'SEM EMPRESA') === em);
+        const veic = [...new Set(y.map(v => v.Ordem).filter(Boolean))];
+        const pax = y.reduce((t, v) => t + (Number(v.Passageiros) || 0), 0);
+        return [em + ':',
+          doisDig(veic.length) + (veic.length === 1 ? ' VEÍCULO: ' : ' VEÍCULOS: ') + veic.join(', '),
+          'V. REALIZADAS: ' + doisDig(y.length),
+          'P. TRANSPORTADOS: ' + pax].join('\n');
+      })).join('\n\n');
     });
-    return [nomeEst(e).toUpperCase() + ':', '', 'LINHA REGULADORA' + (cod ? '- ' + cod : '') + '.', '', blocos.join('\n\n')].join('\n');
+    return [nomeEst(e).toUpperCase() + ':', '', 'LINHA REGULADORA' + (cod ? '- ' + cod : '') + '.', '', blocos.join('\n\n\n')].join('\n');
   }).join('\n\n\n');
 }
 async function resumoFrotaWhatsApp(ini, fim, est) {
