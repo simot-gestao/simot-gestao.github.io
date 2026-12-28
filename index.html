@@ -2384,7 +2384,9 @@ function abrirRelatorio() {
     <div class="relFrotaBox"><h4 class="poppins">Relatório Geral da Frota Reguladora</h4>
       <p>Usa o período acima. Escolha a estação ou todas: o PDF traz as tabelas separadas por estação.</p>
       <div class="grade">${campo('Estação', `<select class="inp" id="rEst"><option value="TODAS">Todas as estações</option>${listaEstacoes().map(e => `<option value="${esc(e.codigo)}"${e.codigo === (S.estacaoSessao || 'PIRAJA') ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>`)}
-      <div style="display:flex;align-items:flex-end"><button class="btn btnOk" id="rFrota" style="width:100%">Gerar Frota Reguladora</button></div></div></div>`, 'peq');
+      <div style="display:flex;align-items:flex-end"><button class="btn btnOk" id="rFrota" style="width:100%">Gerar Frota Reguladora</button></div></div>
+      <button class="btn btnZap" id="rFrotaZap" style="width:100%;margin-top:10px;justify-content:center">Resumo da Frota Reguladora no WhatsApp</button></div>`, 'peq');
+  $('rFrotaZap').onclick = () => { const a = $('rIni').value, b = $('rFim').value, e = $('rEst').value; if (!a || !b || a > b) return toast('Período inválido.', true); fecharModal(); resumoFrotaWhatsApp(a, b, e); };
   $('rFrota').onclick = () => { const a = $('rIni').value, b = $('rFim').value, e = $('rEst').value; if (!a || !b || a > b) return toast('Período inválido.', true); fecharModal(); gerarRelatorioFrota(a, b, e); };
   $('rGerar').onclick = () => { const a = $('rIni').value, b = $('rFim').value; if (!a || !b || a > b) return toast('Período inválido.', true); fecharModal(); gerarRelatorioPdf(a, b, false); };
   $('rAnual').onclick = () => {
@@ -5242,6 +5244,52 @@ function renderAcessos(carregandoAgora) {
   if ($('acMais')) $('acMais').onclick = () => { AC.mostrar += 300; renderAcessos(); };
 }
 $('acAtualizar').onclick = () => abrirAcessos();
+/* =========================================================
+   RESUMO DA FROTA REGULADORA PARA O WHATSAPP
+   Mesmo padrão das mensagens dos terminais: estação, código da linha reguladora e, por dia,
+   veículos, viagens realizadas e passageiros transportados.
+   ========================================================= */
+const CODIGO_REGULADORA = { PIRAJA: 'R009' };   /* código da linha reguladora de cada estação */
+const doisDig = n => String(n).padStart(2, '0');
+function textoResumoFrota(viagens, est) {
+  const ordemEst = listaEstacoes().map(e => e.codigo);
+  const ests = [...new Set(viagens.map(v => v.Estacao))].sort((a, b) => ((ordemEst.indexOf(a) + 1) || 999) - ((ordemEst.indexOf(b) + 1) || 999) || a.localeCompare(b));
+  return ests.map(e => {
+    const l = viagens.filter(v => v.Estacao === e).sort((a, b) => (a.Data + a.Hora).localeCompare(b.Data + b.Hora));
+    const cod = CODIGO_REGULADORA[e];
+    const dias = [...new Set(l.map(v => v.Data))];
+    const blocos = dias.map(d => {
+      const x = l.filter(v => v.Data === d);
+      const veic = [...new Set(x.map(v => v.Ordem).filter(Boolean))];
+      const pax = x.reduce((t, v) => t + (Number(v.Passageiros) || 0), 0);
+      return ['•DIA ' + dataBR(d) + ' - ' + diaSemana(d),
+        doisDig(veic.length) + (veic.length === 1 ? ' VEÍCULO: ' : ' VEÍCULOS: ') + veic.join(', '),
+        'V. REALIZADAS: ' + doisDig(x.length),
+        'P. TRANSPORTADOS: ' + pax].join('\n');
+    });
+    return [nomeEst(e).toUpperCase() + ':', '', 'LINHA REGULADORA' + (cod ? '- ' + cod : '') + '.', '', blocos.join('\n\n')].join('\n');
+  }).join('\n\n\n');
+}
+async function resumoFrotaWhatsApp(ini, fim, est) {
+  carregando(true);
+  let viagens;
+  try { viagens = (await dadosFrotaGeral(ini, fim, est)).filter(v => v.Data >= ini && v.Data <= fim); }
+  catch (e) { carregando(false); return toast(e.message, true); }
+  carregando(false);
+  if (!viagens.length) return toast('Nenhuma viagem da Frota Reguladora neste período' + (est === 'TODAS' ? '.' : ' em ' + nomeEst(est) + '.'), true);
+  const txt = textoResumoFrota(viagens, est);
+  const url = (ehCelular() ? LINK_ZAP_APP : LINK_ZAP) + encodeURIComponent(txt);
+  abrirModal(`<h3>Resumo da Frota Reguladora</h3>
+    <p style="color:#475569;margin:4px 0 10px">Confira o texto. Você pode ajustar antes de enviar.</p>
+    <textarea class="inp" id="rzTxt" style="min-height:300px;font-family:ui-monospace,Consolas,monospace;font-size:13px;text-transform:none">${esc(txt)}</textarea>
+    <div class="rodape"><button class="btn btnBr" onclick="fecharModal()">Fechar</button><button class="btn btnBr" id="rzCopiar">Copiar</button>
+      <a class="btn btnZap" id="rzZap" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">Enviar no WhatsApp</a></div>`, 'peq');
+  const atual = () => $('rzTxt').value;
+  $('rzTxt').oninput = () => { $('rzZap').href = (ehCelular() ? LINK_ZAP_APP : LINK_ZAP) + encodeURIComponent(atual()); };
+  $('rzCopiar').onclick = () => { const t = atual(), ok = () => toast('Resumo copiado. É só colar no WhatsApp.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copie o texto:', t)); else prompt('Copie o texto:', t); };
+  $('rzZap').addEventListener('click', () => registrarAcesso('Enviou resumo da Frota no WhatsApp', dataBR(ini) + ' a ' + dataBR(fim)));
+}
 iniciar();
 </script>
 </body>
