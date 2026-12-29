@@ -436,6 +436,14 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
 .tabRol{overflow-x:auto}table.tabela{width:100%;border-collapse:collapse;font-size:13px}table.tabela th{background:#f1f5f9;text-align:left;padding:9px 10px;font-size:12px;color:#475569;font-weight:600;white-space:nowrap}table.tabela td{padding:9px 10px;border-top:1px solid var(--borda);vertical-align:top}
 .acLinhaU{cursor:pointer}.acLinhaU:hover td{background:#f1f5f9}.acEntrou td{background:#f0fdf4}.acDisp{color:#64748b;font-size:12px}
 @media (max-width:700px){.acCards{grid-template-columns:1fr 1fr}}
+/* ---------- LOTAÇÃO ---------- */
+.tagLot{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:999px;background:#e0e7ff;color:#3730a3;font:600 10.5px Inter,sans-serif;white-space:nowrap}
+#loginLotacao:disabled{background:#f1f5f9;color:#0f172a;font-weight:600;opacity:1;-webkit-text-fill-color:#0f172a;cursor:not-allowed}
+.btnLotacao{display:inline-flex;align-items:center;gap:6px;margin-left:12px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 12.5px Inter,sans-serif}
+.btnLotacao:hover{background:rgba(255,255,255,.18)}.btnLotacao svg.i{width:15px;height:15px}
+@media (max-width:700px){.btnLotacao span{display:none}.btnLotacao{padding:6px 8px;margin-left:6px}}
+.lotLista{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}.lotLista button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--borda);background:#fff;font:600 14px Inter,sans-serif;color:#0f172a}
+.lotLista button.atual{border-color:#16a34a;background:#f0fdf4}.lotLista button small{color:#16a34a;font-weight:600}
 /* ---------- NOVIDADES ---------- */
 .novTopo{display:flex;align-items:center;gap:10px;margin-bottom:12px}.novTopo .selo{background:var(--amarelo,#f5c50b);color:#0e2a47;font:700 11px Inter,sans-serif;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
 .novTopo small{color:#64748b}.novImg{background:#e2e8f0;border-radius:14px;overflow:hidden;text-align:center;max-height:46vh}.novImg img{max-width:100%;max-height:46vh;display:block;margin:0 auto}
@@ -491,13 +499,14 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
     <div class="logoBox" id="logoLogin"></div>
     <h1 class="poppins" id="tituloLogin">SIMOT</h1>
     <div class="sub" id="subLogin">Sistema Integrado de Monitoramento da Operação do Transporte</div>
-    <div class="campo hide" id="campoEstacao">
-      <label><svg class="i" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Estação</label>
-      <select class="inp" id="loginEstacao"></select>
-    </div>
     <div class="campo">
       <label><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Usuário</label>
       <select class="inp" id="loginUsuario"><option value="">Selecione o usuário</option></select>
+    </div>
+    <div class="campo">
+      <label><svg class="i" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Lotação</label>
+      <input class="inp" id="loginLotacao" value="" placeholder="Escolha o usuário" disabled>
+      <select class="hide" id="loginEstacao" aria-hidden="true" tabindex="-1"></select>
     </div>
     <div class="campo">
       <label><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Senha</label>
@@ -519,6 +528,7 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
     <div class="topo">
       <button class="mlBtn" id="btnMenu" title="Mostrar ou recolher o menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <div class="marca"><div class="logoMini" id="logoTopo"></div><span id="tituloTopo">ESTAÇÃO PIRAJÁ</span></div>
+      <button type="button" class="btnLotacao soDono hide" id="btnLotacao" title="Trocar a lotação para lançar dados"><svg class="i" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Trocar lotação</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <button type="button" class="statusRede hide" id="statusRede" onclick="clicarStatusRede()"><i></i><span>Online</span></button>
       <button type="button" class="sinoBtn" id="btnSino" title="Mural de Fotos"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="sinoNum hide" id="sinoNum">0</span></button>
     </div>
@@ -659,7 +669,7 @@ table.peT{width:100%;border-collapse:collapse;font-size:13px}.peT th,.peT td{pad
         <button data-aba="Infracoes">Infrações</button>
         <button data-aba="Rite">Rite</button>
         <button data-aba="Empresas">Empresas</button>
-        <button data-aba="Estacoes">Estações</button>
+        <button data-aba="Estacoes">Lotações</button>
         <button data-aba="Eventos">Modo Evento</button>
         <button data-aba="Usuarios">Usuários</button>
         <button data-aba="Emails">E-mails</button>
@@ -913,7 +923,7 @@ async function entrar() {
   carregando(true);
   try {
     let r;
-    try { r = await api('login', nome, senha, estacao); }
+    try { r = await api('login', nome, senha, estacao); if (ehDonoNome(nome)) { S._pinAdm = senha; guardar('ep_lotacao_adm', estacao); } }
     catch (e) { if (OFFLINE_OK && semRede(e)) return await entrarOffline(nome, senha, estacao); throw e; }
     if (OFFLINE_OK) await guardarAcessoOffline(nome, senha, estacao, r);
     await posLogin(r);
@@ -922,11 +932,14 @@ async function entrar() {
 async function posLogin(r) {
   S.token = r.token; S.usuario = r.usuario; S.offline = false;
   guardar('ep_ultimo', r.usuario.nome);
+  S.lots = null;
   await carregarDados(); entrarApp();
   if (OFFLINE_OK) sincronizar();
+  if (isDono() && S._pinAdm) carregarOutrasLotacoes();
 }
 function sair() {
   try { registrarAcesso('Saiu do app', ''); enviarAcessos(S.token); } catch (e) { }
+  S._pinAdm = null; S.lots = null;
   S.token = null; S.usuario = null; S.d = null; guardar('ep_sessao', null);
   try { clearInterval(M.timer); M.novas = { n: 0, ultimas: [] }; atualizarSino(); fecharSino(); } catch (e) { }
   S.offline = false; const bo = document.getElementById('statusRede'); if (bo) bo.classList.add('hide');
@@ -944,7 +957,7 @@ function camposPerfil(u, comEstacao) {
   return `<div class="campo"><label>Nome e Sobrenome</label><input class="inp" id="pfNome" placeholder="Ex.: Maria Souza" value="${esc(u.nomeCompleto || '')}"></div>
     <div class="campo"><label>E-mail (conta Google que você usa no app)</label><input class="inp" id="pfEmail" type="email" placeholder="seu.email@gmail.com" value="${esc(u.email || '')}" style="text-transform:none"></div>
     <div class="campo"><label>Nº WhatsApp (com DDD)</label><input class="inp" id="pfZap" inputmode="tel" placeholder="(71) 99999-9999" value="${esc(u.whatsapp || '')}"></div>
-    ${comEstacao && listaEstacoes().length > 1 ? `<div class="campo"><label>Estação</label><select class="inp" id="pfEst">${listaEstacoes().map(e => `<option value="${esc(e.codigo)}"${e.codigo === est ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></div>` : ''}
+    ${comEstacao && listaEstacoes().length > 1 ? `<div class="campo"><label>Lotação</label><select class="inp" id="pfEst">${listaEstacoes().map(e => `<option value="${esc(e.codigo)}"${e.codigo === est ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></div>` : ''}
     <div class="campo"><label>Cargo</label><select class="inp" id="pfCargo">${optCargos(est, u.cargo)}</select></div>`;
 }
 function lerPerfil() {
@@ -1088,27 +1101,31 @@ function irPara(p) {
 function montarFiltros(id, f, tipos, cb) {
   const el = $(id);
   el.innerHTML = `<div class="busca"><label>Pesquisar</label><div style="position:relative"><svg class="i" viewBox="0 0 24 24" style="position:absolute;left:12px;top:12px;color:#64748b"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="inp" style="padding-left:36px" placeholder="Pesquisar registros..." data-k="q"></div></div>
+    ${isDono() && listaEstacoes().length > 1 ? `<div><label>Lotação</label><select class="inp" data-k="lot"><option value="">Todas as lotações</option>${listaEstacoes().map(e => `<option value="${esc(e.codigo)}">${esc(e.nome)}</option>`).join('')}</select></div>` : ''}
     <div><label>Data Inicial</label><input class="inp" type="date" data-k="ini"></div>
     <div><label>Data Final</label><input class="inp" type="date" data-k="fim"></div>
     <div><button class="btn btnBr" data-limpar style="padding:11px 16px"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Limpar</button></div>
     <div class="chips">${tipos.map(t => `<button class="chip${f.tipo === t ? ' ativo' : ''}" data-t="${t}">${t === 'Infração' ? 'Infração' : t}</button>`).join('')}</div>`;
   let deb;
   el.querySelectorAll('[data-k]').forEach(i => {
-    i.value = f[i.dataset.k];
+    i.value = f[i.dataset.k] || '';
+    if (i.tagName === 'SELECT') i.addEventListener('change', () => { f[i.dataset.k] = i.value; cb(); });
     i.addEventListener('input', () => { f[i.dataset.k] = i.value; clearTimeout(deb); deb = setTimeout(cb, i.dataset.k === 'q' ? 250 : 0); });
   });
   el.querySelectorAll('.chip').forEach(c => c.onclick = () => {
     f.tipo = c.dataset.t; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('ativo', x === c)); cb();
   });
   el.querySelector('[data-limpar]').onclick = () => {
-    f.q = ''; f.ini = ''; f.fim = ''; f.tipo = 'Todos';
+    f.q = ''; f.ini = ''; f.fim = ''; f.tipo = 'Todos'; f.lot = '';
     el.querySelectorAll('[data-k]').forEach(i => i.value = '');
     el.querySelectorAll('.chip').forEach(x => x.classList.toggle('ativo', x.dataset.t === 'Todos')); cb();
   };
 }
 function filtrar(f, tiposPermitidos) {
   const q = semAcento(f.q).trim().split(/\s+/).filter(Boolean);
-  return S.regs.filter(r =>
+  const base = (f === S.fL || f === S.fD) ? regsVisiveis() : S.regs;
+  return base.filter(r =>
+    (!f.lot || (r._lot || lotAtual()) === f.lot) &&
     (!tiposPermitidos || tiposPermitidos.indexOf(r.Tipo) >= 0) &&
     (f.tipo === 'Todos' || r.Tipo === f.tipo) &&
     (!f.ini || r.Data >= f.ini) && (!f.fim || r.Data <= f.fim) &&
@@ -1136,7 +1153,7 @@ function renderLanc() {
     const arqs = arquivosDe(r);
     const cls = r.Tipo === 'Frota Reguladora' ? 'tFrota' : 't' + r.Tipo;
     return `<tr>
-      <td class="tp ${cls}">${r.Tipo === 'Frota Reguladora' ? 'Frota Reg.' : esc(r.Tipo)}</td>
+      <td class="tp ${cls}">${r.Tipo === 'Frota Reguladora' ? 'Frota Reg.' : esc(r.Tipo)}${verTodasLot() ? `<br><span class="tagLot">${esc(nomeCurtoEst(r._lot || lotAtual()))}</span>` : ''}</td>
       <td>${dataBR(r.Data, true)} ${esc(r.Hora)}</td>
       ${soOc ? '' : `<td>${esc(r.Empresa)}</td>
       <td>${esc(r.Ordem || r.Placa)}</td>
@@ -1154,7 +1171,7 @@ function renderLanc() {
   rotularTabela('corpoLanc');
   $('maisLanc').classList.toggle('hide', lista.length <= S.limite);
 }
-const porId = id => S.regs.find(r => r.ID === id);
+const porId = id => S.regs.find(r => r.ID === id) || (S.lots ? [].concat(...Object.values(S.lots).map(x => x.regs)).find(r => r.ID === id) : null);
 
 /* ---------- modal genérico ---------- */
 function abrirModal(html, classe) {
@@ -1246,6 +1263,10 @@ function abrirForm(tipo, r) {
       campo('Cat. Final *', inp('fCatFim', r.CatFinal, 'placeholder="Ex: 12045" inputmode="numeric"')) +
       campo('Qtd Passageiros Transportados', inp('fPax', r.Passageiros, 'readonly placeholder="Calculado automaticamente"')) +
       campo('Observação', inp('fObs', r.Observacao, 'placeholder="Opcional"'));
+  }
+  if (isDono() && listaEstacoes().length > 1) {
+    const lotF = r._lot || (r.ID ? lotAtual() : (S.fL.lot || S._ultLotForm || lotAtual()));
+    corpo = campo('Lotação do lançamento *', `<select class="inp" id="fLot"${r.ID ? ' disabled' : ''}>${listaEstacoes().map(e => `<option value="${esc(e.codigo)}"${e.codigo === lotF ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>`, 'full') + corpo;
   }
   abrirModal(`<h3 class="poppins">${r.ID ? titulo.replace('Lançar', 'Editar') : titulo}</h3><div class="grade">${corpo}</div>
     <div class="rodape"><button class="btn btnBr" onclick="fecharModal()"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Cancelar</button>
@@ -1645,6 +1666,24 @@ async function salvarForm() {
     r.Codigo = val('fMotCod'); r.Descricao = motivoFrota(r.Codigo);
     if (r.Codigo === '50' && !r.Observacao) return toast('Código 50 (outras): especifique o motivo no campo Observação.', true);
   }
+  const lotDest = $('fLot') ? $('fLot').value : lotAtual();
+  if (lotDest !== lotAtual()) {
+    if (S.offline || !navigator.onLine) return toast('Para lançar em outra lotação é preciso estar com internet.', true);
+    $('fSalvar').disabled = true; carregando(true);
+    try {
+      S._ultLotForm = lotDest;
+      const novo = paraObj(await apiLot(lotDest, 'salvarRegistro', r)); novo._lot = lotDest;
+      const L = S.lots[lotDest], i = L.regs.findIndex(x => x.ID === novo.ID);
+      if (i >= 0) L.regs[i] = novo; else L.regs.push(novo);
+      const editando = !!F.id;
+      fecharModal(); renderLanc();
+      if (!editando) abrirForm(t);
+      toast((editando ? 'Registro atualizado em ' : 'Registro salvo em ') + nomeEst(lotDest) + '!' + (editando ? '' : ' Formulário pronto para o próximo.'));
+    } catch (e) { toast(e.message, true); if ($('fSalvar')) $('fSalvar').disabled = false; }
+    finally { carregando(false); }
+    return;
+  }
+  S._ultLotForm = lotDest;
   $('fSalvar').disabled = true; carregando(true);
   try {
     let linha;
@@ -1680,7 +1719,11 @@ async function excluir(id) {
   }
   if (!await confirmar('Excluir este registro de ' + r.Tipo + ' (' + dataBR(r.Data) + ')? Essa ação não pode ser desfeita.')) return;
   carregando(true);
-  try { await api('excluirRegistro', S.token, id); S.regs = S.regs.filter(x => x.ID !== id); renderLanc(); toast('Registro excluído.'); }
+  try {
+    if (r._lot && r._lot !== lotAtual()) { await apiLot(r._lot, 'excluirRegistro', id); S.lots[r._lot].regs = S.lots[r._lot].regs.filter(x => x.ID !== id); }
+    else { await api('excluirRegistro', S.token, id); S.regs = S.regs.filter(x => x.ID !== id); }
+    renderLanc(); toast('Registro excluído.');
+  }
   catch (e) { toast(e.message, true); } finally { carregando(false); }
 }
 function verRegistro(id) {
@@ -2194,10 +2237,18 @@ const CONF = {
   Infracoes: { titulo: 'Códigos de Infração', campos: [['Codigo', 'Código', 'cod'], ['Descricao', 'Descrição da infração']], lista: () => S.d.infracoes.map(i => ({ chave: i.codigo, txt: `<b>${esc(i.codigo)}</b> - ${esc(i.descricao)}` })) },
   Rite: { titulo: 'Códigos de Infração Rite', campos: [['Codigo', 'Código', 'cod'], ['Descricao', 'Descrição da infração']], lista: () => S.d.rite.map(i => ({ chave: i.codigo, txt: `<b>${esc(i.codigo)}</b> - ${esc(i.descricao)}` })) },
   Empresas: { titulo: 'Empresas por prefixo do Nº de Ordem', campos: [['Prefixo', 'Prefixo (ex: 3)', 'cod'], ['Empresa', 'Nome da empresa']], lista: () => S.d.empresas.map(e => ({ chave: e.prefixo, txt: `Ordem começando com <b>${esc(e.prefixo)}</b> → ${esc(e.empresa)}` })) },
-  Estacoes: { titulo: 'Estações', campos: [['Codigo', 'Código (ex: LAPA)', 'cod'], ['Nome', 'Nome (ex: ESTAÇÃO DA LAPA)']], lista: () => (S.d.estacoes || []).map(e => {
+  Estacoes: { titulo: 'Lotações (estações e setores)', campos: [['Nome', 'Nome da lotação (ex: ESTAÇÃO DA LAPA, DEPARTAMENTO DE TÁXI, SETOR ADMINISTRATIVO)']], lista: () => (S.d.estacoes || []).map(e => {
     const n = (S.d.usuarios || []).filter(u => (u.estacao || 'PIRAJA') === e.codigo).length;
-    return { chave: e.codigo, txt: `<b>${esc(e.nome)}</b> <span style="color:#64748b">(${esc(e.codigo)} · ${n} usuário${n === 1 ? '' : 's'})</span>` }; }) }
+    return { chave: e.codigo, txt: `<b>${esc(e.nome)}</b> <span style="color:#64748b">(${n} usuário${n === 1 ? '' : 's'})</span>` }; }) }
 };
+/** Código interno da lotação, gerado pelo nome (o usuário só digita o nome). Ex.: "DEPARTAMENTO DE TÁXI" → "DEPARTAMENTO_TAXI". */
+function codigoLotacao(nome) {
+  const pal = semAcento(nome).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(w => w && ['DA', 'DE', 'DO', 'DAS', 'DOS', 'E'].indexOf(w) < 0);
+  let base = (pal.length > 1 && pal[0] === 'ESTACAO' ? pal.slice(1) : pal).join('_').slice(0, 30) || 'LOTACAO';
+  let cod = base, n = 2; const usados = (S.d.estacoes || []).map(e => e.codigo);
+  while (usados.indexOf(cod) >= 0) cod = base + '_' + n++;
+  return cod;
+}
 const MAPA_LISTA = { Linhas: ['linhas', o => ({ codigo: o.Codigo, nome: o.Nome, empresa: o.Empresa })], TiposAvaria: ['tiposAvaria', o => o.Nome],
   Infracoes: ['infracoes', o => ({ codigo: o.Codigo, descricao: o.Descricao })], Rite: ['rite', o => ({ codigo: o.Codigo, descricao: o.Descricao })],
   Empresas: ['empresas', o => ({ prefixo: o.Prefixo, empresa: o.Empresa })], Estacoes: ['estacoes', o => ({ codigo: o.Codigo, nome: o.Nome })] };
@@ -2213,12 +2264,17 @@ function renderConf() {
       <div class="addLinha">${c.campos.map(([k, ph, cl]) => `<input class="inp ${cl || ''}" data-c="${k}" placeholder="${ph}" style="text-transform:uppercase">`).join('')}
       <button class="btn btnAm" id="btnAdd"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></div>
       ${a === 'Empresas' ? '<p style="color:#64748b;margin-top:-6px">A empresa é preenchida automaticamente pelo início do número de ordem do veículo.</p>' : ''}
-      ${a === 'Estacoes' ? '<p style="color:#64748b;margin-top:-6px">As estações aparecem na tela de login. Cada funcionário entra pela estação dele e vê só os lançamentos dela. A estação de cada usuário é escolhida na aba Usuários. A Estação Pirajá e as estações com usuários não podem ser excluídas.</p>' : ''}
+      ${a === 'Estacoes' ? '<p style="color:#64748b;margin-top:-6px">Lotação é o departamento onde a pessoa trabalha: pode ser uma estação (Pirajá, Mussurunga...) ou um setor da Prefeitura (Coordenação de Táxi, Micro-ônibus...). Na tela de entrada a lotação aparece sozinha quando o usuário escolhe o nome dele, e ele vê só os lançamentos da lotação dele. A lotação de cada usuário é escolhida na aba Usuários. A Estação Pirajá e as lotações com usuários não podem ser excluídas.</p>' : ''}
       ${itens.length ? itens.map(i => `<div class="item"><span>${i.txt}</span><button class="del" data-k="${esc(i.chave)}" title="Excluir"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></button></div>`).join('')
         : `<div class="vazio">Nenhum item cadastrado.</div>`}`;
     $('btnAdd').onclick = async () => {
       const o = {}; p.querySelectorAll('[data-c]').forEach(i => o[i.dataset.c] = i.value.trim().toUpperCase());
-      if (c.campos.some(([k]) => !o[k])) return toast('Preencha todos os campos.', true);
+      if (c.campos.some(([k]) => !o[k])) return toast(a === 'Estacoes' ? 'Digite o nome da lotação.' : 'Preencha todos os campos.', true);
+      if (a === 'Estacoes') {
+        o.Nome = o.Nome.replace(/\s+/g, ' ');
+        if ((S.d.estacoes || []).some(e => semAcento(e.nome) === semAcento(o.Nome))) return toast('Essa lotação já está cadastrada.', true);
+        o.Codigo = codigoLotacao(o.Nome);
+      }
       carregando(true);
       try { const r = await api('adicionarItem', S.token, a, o); const [prop, fn] = MAPA_LISTA[a]; S.d[prop].unshift(fn(r)); renderConf(); toast('Adicionado!'); }
       catch (e) { toast(e.message, true); } finally { carregando(false); }
@@ -3646,24 +3702,40 @@ function optCargos(est, atual) {
   return '<option value="">Selecione o cargo</option>' + l.map(c => `<option${atual === c ? ' selected' : ''}>${esc(c)}</option>`).join('');
 }
 
-/* ---------- Login: estação primeiro, depois só os funcionários dela ---------- */
+/* ---------- Login: usuário primeiro; a lotação vem do cadastro dele (não se edita) ----------
+   Lotação = estação ou outro setor da Prefeitura (cadastrados na aba Estacoes).
+   O administrador geral (DONO_SISTEMA) entra como ADMINISTRADOR e escolhe a lotação dentro do app. */
+const ehDonoNome = n => String(n || '').toUpperCase() === DONO_SISTEMA;
 function preencherLogin() {
   const i = S.info; if (!i) return;
-  const selE = $('loginEstacao');
   const ests = i.estacoes && i.estacoes.length ? i.estacoes : [{ codigo: 'PIRAJA', nome: 'ESTAÇÃO PIRAJÁ' }];
-  const atual = selE.value || ler('ep_estacao') || 'PIRAJA';
-  selE.innerHTML = ests.map(e => `<option value="${esc(e.codigo)}">${esc(e.nome)}</option>`).join('');
-  selE.value = ests.some(e => e.codigo === atual) ? atual : ests[0].codigo;
-  $('campoEstacao').classList.toggle('hide', ests.length < 2);
+  $('loginEstacao').innerHTML = ests.map(e => `<option value="${esc(e.codigo)}">${esc(e.nome)}</option>`).join('');
   preencherUsuariosLogin();
 }
 function preencherUsuariosLogin() {
   if (!S.info) return;
-  const est = $('loginEstacao').value || 'PIRAJA', sel = $('loginUsuario'), v = sel.value || ler('ep_ultimo');
-  const us = S.info.usuarios.filter(u => (u.estacao || 'PIRAJA') === est);   // só quem está cadastrado na estação
-  sel.innerHTML = '<option value="">' + (us.length ? 'Selecione o usuário' : 'Nenhum usuário nesta estação') + '</option>' +
+  const sel = $('loginUsuario'), v = sel.value || ler('ep_ultimo');
+  const us = (S.info.usuarios || []).slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  sel.innerHTML = '<option value="">' + (us.length ? 'Selecione o usuário' : 'Nenhum usuário cadastrado') + '</option>' +
     us.map(u => '<option>' + esc(u.nome) + '</option>').join('');
   if (us.some(u => u.nome === v)) sel.value = v;
+  atualizarLotacaoLogin();
+}
+/** Ao escolher o usuário, mostra a lotação dele (somente leitura) e prepara a estação do login. */
+function atualizarLotacaoLogin() {
+  const nome = $('loginUsuario').value, campo = $('loginLotacao'), selE = $('loginEstacao');
+  const ests = (S.info && S.info.estacoes && S.info.estacoes.length) ? S.info.estacoes : [{ codigo: 'PIRAJA', nome: 'ESTAÇÃO PIRAJÁ' }];
+  const nomeL = c => { const e = ests.find(x => x.codigo === c); return e ? e.nome : c; };
+  const u = nome && S.info ? (S.info.usuarios || []).find(x => x.nome === nome) : null;
+  if (!u) { campo.value = ''; campo.placeholder = 'Escolha o usuário'; return; }
+  if (ehDonoNome(nome)) {
+    const ult = ler('ep_lotacao_adm') || u.estacao || 'PIRAJA';
+    selE.value = ests.some(e => e.codigo === ult) ? ult : ests[0].codigo;
+    campo.value = 'ADMINISTRADOR (todas as lotações)';
+  } else {
+    selE.value = ests.some(e => e.codigo === (u.estacao || 'PIRAJA')) ? (u.estacao || 'PIRAJA') : ests[0].codigo;
+    campo.value = nomeL(u.estacao || 'PIRAJA');
+  }
 }
 
 /* ---------- Depois do login: o que muda conforme a estação ---------- */
@@ -4133,7 +4205,7 @@ function renderUsuariosConf(p) {
   const daEst = c => us.filter(u => (u.estacao || 'PIRAJA') === c);
   const lista = us.map((u, i) => ({ u, i })).filter(x => !S.fUEst || (x.u.estacao || 'PIRAJA') === S.fUEst);
   p.innerHTML = `<h3 class="poppins">Gerenciar Usuários</h3>
-    <p style="color:#64748b;margin-top:-6px">Cada funcionário é cadastrado na estação dele e só consegue entrar por ela, inclusive os administradores. Quem você cadastrar aqui entra a primeira vez pelo "Primeiro Acesso", escolhendo a estação do cadastro, e cria a senha. ${S.d.souPrincipal ? 'Use "Tornar ADM" para deixar alguém como administrador e "Remover ADM" na volta.' : 'Somente o GUSTAVO pode dar ou retirar acesso de administrador.'}</p>
+    <p style="color:#64748b;margin-top:-6px">Cada funcionário é cadastrado na lotação dele (estação ou setor) e só consegue entrar por ela, inclusive os administradores. Somente o administrador geral entra em todas as lotações. Quem você cadastrar aqui entra a primeira vez pelo "Primeiro Acesso", escolhendo a lotação do cadastro, e cria a senha. ${S.d.souPrincipal ? 'Use "Tornar ADM" para deixar alguém como administrador e "Remover ADM" na volta.' : 'Somente o GUSTAVO pode dar ou retirar acesso de administrador.'}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
       <button class="btn btnAm" id="usNovo"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo usuário</button>
       <button class="btn btnBr" id="usImportar"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Importar do Excel</button>
@@ -4149,7 +4221,7 @@ function renderUsuariosConf(p) {
         <button class="btn btnBr" style="padding:6px 12px;font-size:13px" data-reset="${i}">↺ Resetar Senha</button>
         ${u.perfil === 'admin' ? '' : `<button class="ic del" data-del="${i}" title="Excluir usuário"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>`}</div>
         <div class="l2"><input class="inp" style="padding:8px 12px;font-size:13px" placeholder="URL da foto (https:\/\/...)" value="${esc(u.foto)}" data-foto="${i}"><button class="btn btnAm" style="padding:7px 12px;font-size:13px" data-sfoto="${i}">Salvar Foto</button></div></div>`).join('')
-      : '<div class="vazio">Nenhum usuário nesta estação.</div>'}`;
+      : '<div class="vazio">Nenhum usuário nesta lotação.</div>'}`;
   p.querySelectorAll('[data-fu]').forEach(b => b.onclick = () => { S.fUEst = b.dataset.fu; renderConf(); });
   $('usNovo').onclick = () => abrirUsuarioAdmin(null);
   $('usModelo').onclick = baixarModeloUsuarios;
@@ -4179,13 +4251,13 @@ function abrirUsuarioAdmin(u) {
   abrirModal(`<h3 class="poppins">${novo ? 'Novo usuário' : 'Editar ' + esc(u.nome)}</h3>
     <div class="grade">
       ${campo('Nome de usuário (login) *', inp('uaNome', u.nome, novo ? 'placeholder="Ex.: MARIA"' : 'readonly'))}
-      ${campo('Estação *', `<select class="inp" id="uaEst">${ests.map(e => `<option value="${esc(e.codigo)}"${(u.estacao || 'PIRAJA') === e.codigo ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>`)}
+      ${campo('Lotação *', `<select class="inp" id="uaEst">${ests.map(e => `<option value="${esc(e.codigo)}"${(u.estacao || 'PIRAJA') === e.codigo ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>`)}
       ${campo('Nome e sobrenome', inp('uaNC', u.nomeCompleto, 'placeholder="Ex.: Maria Souza"'))}
       ${campo('Cargo', `<select class="inp" id="uaCargo"><option value="">Selecione</option>${['SUPERVISOR', 'ENCARREGADO', 'AGENTE'].map(c => `<option${cargoBase(u.cargo) === c ? ' selected' : ''}>${c}</option>`).join('')}</select>`)}
       ${campo('E-mail', inp('uaEmail', u.email, 'type="email" style="text-transform:none" placeholder="email@exemplo.com"'))}
       ${campo('WhatsApp (com DDD)', inp('uaZap', u.whatsapp, 'inputmode="tel" placeholder="(71) 99999-9999"'))}
     </div>
-    <p style="color:#64748b;font-size:13px;margin:4px 0 0">${novo ? 'O usuário entra a primeira vez pelo "Primeiro Acesso", escolhendo esta estação, e cria a senha dele.' : 'A senha não muda. Se trocar a estação, ele passa a entrar só pela estação nova.'}</p>
+    <p style="color:#64748b;font-size:13px;margin:4px 0 0">${novo ? 'O usuário entra a primeira vez pelo "Primeiro Acesso", escolhendo esta lotação, e cria a senha dele.' : 'A senha não muda. Se trocar a lotação, ele passa a entrar só pela lotação nova.'}</p>
     <div class="rodape"><button class="btn btnBr" onclick="fecharModal()">Cancelar</button><button class="btn btnAm" id="uaSalvar">${novo ? 'Cadastrar' : 'Salvar'}</button></div>`);
   $('uaSalvar').onclick = async () => {
     const d = { nome: $('uaNome').value.trim(), estacao: $('uaEst').value, nomeCompleto: $('uaNC').value.trim(), cargo: $('uaCargo').value,
@@ -4197,7 +4269,7 @@ function abrirUsuarioAdmin(u) {
     catch (e) { toast(e.message, true); } finally { carregando(false); }
   };
 }
-const COLS_USU = ['USUARIO (LOGIN)', 'NOME E SOBRENOME', 'ESTACAO', 'CARGO', 'EMAIL', 'WHATSAPP'];
+const COLS_USU = ['USUARIO (LOGIN)', 'NOME E SOBRENOME', 'LOTACAO', 'CARGO', 'EMAIL', 'WHATSAPP'];
 async function baixarModeloUsuarios() {
   if (!(await xlsxPronto())) return;
   const ests = listaEstacoes();
@@ -4207,9 +4279,9 @@ async function baixarModeloUsuarios() {
   const ws = XLSX.utils.aoa_to_sheet([COLS_USU].concat(ex));
   ws['!cols'] = [{ wch: 18 }, { wch: 26 }, { wch: 26 }, { wch: 16 }, { wch: 30 }, { wch: 16 }];
   XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['ESTAÇÕES CADASTRADAS (use o nome ou o código na coluna ESTACAO)'], ['CODIGO', 'NOME']].concat(ests.map(e => [e.codigo, e.nome]))
-    .concat([[], ['CARGOS ACEITOS: SUPERVISOR, ENCARREGADO ou AGENTE'], ['Obrigatórios: USUARIO (LOGIN) e ESTACAO. Os outros podem ficar em branco; o usuário completa no primeiro acesso.']])), 'Instrucoes');
-  XLSX.writeFile(wb, 'Modelo_Usuarios_Estacoes.xlsx');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['LOTAÇÕES CADASTRADAS (use o nome ou o código na coluna LOTACAO)'], ['CODIGO', 'NOME']].concat(ests.map(e => [e.codigo, e.nome]))
+    .concat([[], ['CARGOS ACEITOS: SUPERVISOR, ENCARREGADO ou AGENTE'], ['Obrigatórios: USUARIO (LOGIN) e LOTACAO. Os outros podem ficar em branco; o usuário completa no primeiro acesso.']])), 'Instrucoes');
+  XLSX.writeFile(wb, 'Modelo_Usuarios_Lotacoes.xlsx');
 }
 /** Lê a planilha no aparelho e reconhece as colunas pelo nome do cabeçalho */
 async function lerPlanilhaUsuarios(f) {
@@ -4221,13 +4293,13 @@ async function lerPlanilhaUsuarios(f) {
       const wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const m = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-      const iCab = m.findIndex(r => r.some(c => /USU|LOGIN|ESTA/i.test(semAcento(c))));
+      const iCab = m.findIndex(r => r.some(c => /USU|LOGIN|ESTA|LOTA/i.test(semAcento(c))));
       if (iCab < 0) return toast('Não achei o cabeçalho. Use o modelo da planilha.', true);
       const cab = m[iCab].map(c => semAcento(c).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim());
       const col = re => cab.findIndex(c => re.test(c));
-      const ix = { nome: col(/^(usuario|login|nome de usuario)/), nomeCompleto: col(/(nome e sobrenome|nome completo|^nome$)/), estacao: col(/^estac/),
+      const ix = { nome: col(/^(usuario|login|nome de usuario)/), nomeCompleto: col(/(nome e sobrenome|nome completo|^nome$)/), estacao: col(/^(estac|lotac|departamento|setor)/),
         cargo: col(/^(cargo|funcao)/), email: col(/mail/), whatsapp: col(/(whats|telefone|celular|fone)/) };
-      if (ix.nome < 0 || ix.estacao < 0) return toast('A planilha precisa das colunas USUARIO (LOGIN) e ESTACAO. Use o modelo.', true);
+      if (ix.nome < 0 || ix.estacao < 0) return toast('A planilha precisa das colunas USUARIO (LOGIN) e LOTACAO. Use o modelo.', true);
       linhas = m.slice(iCab + 1).map((r, k) => { const o = { linha: iCab + k + 2 }; Object.keys(ix).forEach(c => o[c] = ix[c] >= 0 ? String(r[ix[c]] || '').trim() : ''); return o; })
         .filter(o => o.nome || o.estacao || o.nomeCompleto);
     } catch (e) { return toast('Não consegui ler a planilha: ' + e.message, true); }
@@ -4241,8 +4313,8 @@ function previaImportacao(linhas, nomeArq) {
   const novos = linhas.filter(l => !existe(l.nome)).length;
   const mostra = linhas.slice(0, 8);
   abrirModal(`<h3 class="poppins">Importar usuários</h3>
-    <p style="color:#475569;margin-top:-4px"><b>${esc(nomeArq)}</b>: ${linhas.length} linha(s). ${novos} usuário(s) novo(s) e ${linhas.length - novos} já existente(s), que terão estação e dados atualizados. As senhas não mudam.</p>
-    <div style="overflow-x:auto"><table class="peT"><thead><tr><th>Linha</th><th>Usuário</th><th>Estação</th><th>Cargo</th><th>Nome</th></tr></thead><tbody>
+    <p style="color:#475569;margin-top:-4px"><b>${esc(nomeArq)}</b>: ${linhas.length} linha(s). ${novos} usuário(s) novo(s) e ${linhas.length - novos} já existente(s), que terão lotação e dados atualizados. As senhas não mudam.</p>
+    <div style="overflow-x:auto"><table class="peT"><thead><tr><th>Linha</th><th>Usuário</th><th>Lotação</th><th>Cargo</th><th>Nome</th></tr></thead><tbody>
     ${mostra.map(l => `<tr><td>${l.linha}</td><td><b>${esc(l.nome.toUpperCase())}</b>${existe(l.nome) ? ' <small style="color:#64748b">(já existe)</small>' : ''}</td><td>${esc(l.estacao)}</td><td>${esc(l.cargo)}</td><td>${esc(l.nomeCompleto)}</td></tr>`).join('')}
     </tbody></table></div>${linhas.length > mostra.length ? `<p style="color:#64748b;font-size:13px">... e mais ${linhas.length - mostra.length}.</p>` : ''}
     <div class="rodape"><button class="btn btnBr" onclick="fecharModal()">Cancelar</button><button class="btn btnAm" id="impOk">Importar ${linhas.length} usuário(s)</button></div>`);
@@ -4254,7 +4326,7 @@ function previaImportacao(linhas, nomeArq) {
       abrirModal(`<h3 class="poppins">Importação concluída</h3>
         <p>${r.criados} usuário(s) cadastrado(s) e ${r.atualizados} atualizado(s).${r.erros.length ? ' ' + r.erros.length + ' linha(s) não entraram:' : ''}</p>
         ${r.erros.length ? '<ul style="color:#b91c1c;font-size:13.5px">' + r.erros.map(e => `<li>Linha ${e.linha}${e.nome ? ' (' + esc(e.nome) + ')' : ''}: ${esc(e.erro)}</li>`).join('') + '</ul>' : ''}
-        <p style="color:#64748b;font-size:13px">Os novos usuários entram a primeira vez pelo "Primeiro Acesso", escolhendo a estação do cadastro.</p>
+        <p style="color:#64748b;font-size:13px">Os novos usuários entram a primeira vez pelo "Primeiro Acesso", escolhendo a lotação do cadastro.</p>
         <div class="rodape"><button class="btn btnAm" onclick="fecharModal()">Fechar</button></div>`, 'peq');
     } catch (e) { toast(e.message, true); } finally { carregando(false); }
   };
@@ -4465,7 +4537,7 @@ async function salvarEditorEvento() {
    EVENTOS
    ========================================================= */
 $('btnEntrar').onclick = entrar;
-$('loginEstacao').onchange = () => { guardar('ep_estacao', $('loginEstacao').value); preencherUsuariosLogin(); };
+$('loginUsuario').addEventListener('change', atualizarLotacaoLogin);
 /* Senha: o Android pode mostrar por um instante o número digitado. Aqui o texto do campo fica invisível
    e o app desenha as bolinhas por cima, então nenhum número aparece em momento algum. */
 function ocultarPins(raiz) {
@@ -5304,6 +5376,92 @@ async function resumoFrotaWhatsApp(ini, fim, est) {
   $('rzCopiar').onclick = () => { const t = atual(), ok = () => toast('Resumo copiado. É só colar no WhatsApp.');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copie o texto:', t)); else prompt('Copie o texto:', t); };
   $('rzZap').addEventListener('click', () => registrarAcesso('Enviou resumo da Frota no WhatsApp', dataBR(ini) + ' a ' + dataBR(fim)));
+}
+/* =========================================================
+   TROCA DE LOTAÇÃO (administrador geral)
+   O administrador vê todas as lotações: escolhe aqui em qual vai lançar dados.
+   A troca refaz o login na lotação escolhida (o PIN fica só na memória desta sessão).
+   ========================================================= */
+function abrirTrocaLotacao() {
+  if (!isDono()) return;
+  const atual = (S.d && S.d.estacao && S.d.estacao.codigo) || S.estacaoSessao || 'PIRAJA';
+  abrirModal(`<h3><span style="color:var(--laranja)">&#9679;</span> Lotação para lançar dados</h3>
+    <p style="color:#64748b;margin:-2px 0 10px">Como administrador, você pode lançar e consultar dados de qualquer lotação.</p>
+    <div class="lotLista">${listaEstacoes().map(e => `<button data-l="${esc(e.codigo)}" class="${e.codigo === atual ? 'atual' : ''}">${esc(e.nome)}${e.codigo === atual ? '<small>atual</small>' : ''}</button>`).join('')}</div>
+    <div class="campo ${S._pinAdm ? 'hide' : ''}" style="margin-top:10px"><label>Sua senha (4 dígitos)</label><input class="inp pin" id="lotPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+    <div class="rodape"><button class="btn btnBr" onclick="fecharModal()">Cancelar</button></div>`, 'peq');
+  document.querySelectorAll('.lotLista [data-l]').forEach(b => b.onclick = () => trocarLotacao(b.dataset.l));
+}
+async function trocarLotacao(est) {
+  const atual = (S.d && S.d.estacao && S.d.estacao.codigo) || S.estacaoSessao;
+  if (est === atual) return fecharModal();
+  const pin = S._pinAdm || ($('lotPin') && $('lotPin').value);
+  if (!/^\d{4}$/.test(pin || '')) { toast('Digite sua senha de 4 dígitos para trocar de lotação.', true); if ($('lotPin')) $('lotPin').focus(); return; }
+  if (S.offline || !navigator.onLine) return toast('Para trocar de lotação é preciso estar com internet.', true);
+  const nome = S.usuario.nome;
+  carregando(true);
+  try {
+    try { enviarAcessos(); } catch (e) { }
+    const r = await api('login', nome, pin, est);
+    S._pinAdm = pin; guardar('ep_lotacao_adm', est);
+    if (OFFLINE_OK) await guardarAcessoOffline(nome, pin, est, r);
+    fecharModal();
+    await posLogin(r);
+    toast('Agora você está em: ' + nomeEst(est));
+  } catch (e) { toast(e.message, true); } finally { carregando(false); }
+}
+$('btnLotacao').onclick = abrirTrocaLotacao;
+/* =========================================================
+   ADMINISTRADOR GERAL: VÊ OS LANÇAMENTOS DE TODAS AS LOTAÇÕES
+   Ao entrar, o app busca os lançamentos de cada lotação (uma sessão por lotação, com o mesmo
+   usuário e senha) e mostra tudo junto em Lançamentos e no Dashboard, com filtro de lotação.
+   Lançar, editar ou excluir em outra lotação usa a sessão daquela lotação.
+   ========================================================= */
+const lotAtual = () => (S.d && S.d.estacao && S.d.estacao.codigo) || S.estacaoSessao || 'PIRAJA';
+const verTodasLot = () => isDono() && !!S.lots && !S.fL.lot;
+function regsVisiveis() {
+  if (!isDono() || !S.lots) return S.regs;
+  const atual = lotAtual();
+  S.regs.forEach(r => { if (!r._lot) r._lot = atual; });
+  const todos = S.regs.concat(...Object.keys(S.lots).filter(c => c !== atual).map(c => S.lots[c].regs));
+  return todos.sort((a, b) => chaveOrd(b).localeCompare(chaveOrd(a)));
+}
+async function loginLot(est) {
+  const r = await api('login', S.usuario.nome, S._pinAdm, est);
+  if (est === lotAtual()) S.token = r.token;
+  else { S.lots[est] = S.lots[est] || { regs: [] }; S.lots[est].token = r.token; }
+  return r.token;
+}
+/** Chama o servidor na sessão de outra lotação; se a sessão caiu, entra de novo e repete. */
+async function apiLot(est, fn, ...args) {
+  if (!S.lots || !S._pinAdm) throw new Error('Saia e entre de novo para lançar em outras lotações.');
+  let tok = S.lots[est] && S.lots[est].token;
+  try { if (!tok) throw new Error('SESSAO_EXPIRADA'); return await api(fn, tok, ...args); }
+  catch (e) {
+    if (!/SESSAO|sess[aã]o/i.test(e.message)) throw e;
+    tok = await loginLot(est);
+    const out = await api(fn, tok, ...args);
+    try { await api('getInfoPublica'); } catch (x) { }
+    try { await loginLot(lotAtual()); } catch (x) { }   /* garante a sessão da lotação atual */
+    return out;
+  }
+}
+async function carregarOutrasLotacoes() {
+  if (!isDono() || !S._pinAdm || S.offline || !navigator.onLine) return;
+  const atual = lotAtual(), outras = listaEstacoes().map(e => e.codigo).filter(c => c !== atual);
+  if (!outras.length) return;
+  S.lots = {}; let falhas = 0;
+  for (const est of outras) {
+    try {
+      const tok = await loginLot(est);
+      const d = await api('getDados', tok);
+      S.lots[est].regs = d.rows.map(row => { const o = {}; d.cols.forEach((c, i) => o[c] = row[i] || ''); o._busca = semAcento(row.join(' ')); o._lot = est; return o; });
+    } catch (e) { falhas++; delete S.lots[est]; }
+  }
+  try { await loginLot(atual); } catch (e) { }   /* volta para a sessão da lotação atual */
+  if (falhas === outras.length) { S.lots = null; toast('Não consegui carregar os lançamentos das outras lotações.', true); return; }
+  if (S.pag === 'lanc' || !S.pag) renderLanc();
+  if (typeof renderDash === 'function' && S.pag === 'dash') renderDash();
 }
 iniciar();
 </script>
